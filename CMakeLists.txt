@@ -7,6 +7,15 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+   AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
+    # SQLiteCpp 3.3.2 and its consumers rely on a transitive <cstdint> include.
+    add_compile_options(
+        "$<$<COMPILE_LANGUAGE:CXX>:-include>"
+        "$<$<COMPILE_LANGUAGE:CXX>:cstdint>"
+    )
+endif()
+
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -43,9 +52,14 @@ add_executable(CharacterZero
     src/main.cpp
     src/server/Router.cpp
     src/db/Database.cpp
+    src/domain/GameSession.cpp
+    src/domain/GameSessionRepository.cpp
+    src/domain/GameSessionService.cpp
+    src/domain/RandomCharacterGenerator.cpp
     src/domain/Sheet.cpp
     src/domain/SheetRepository.cpp
     src/domain/Schema.cpp
+    src/domain/SheetService.cpp
 )
 
 target_include_directories(CharacterZero PRIVATE src)
@@ -68,6 +82,35 @@ else()
     target_compile_options(CharacterZero PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+add_executable(CharacterZeroCli
+    src/cli/main.cpp
+    src/db/Database.cpp
+    src/domain/GameSession.cpp
+    src/domain/GameSessionRepository.cpp
+    src/domain/GameSessionService.cpp
+    src/domain/RandomCharacterGenerator.cpp
+    src/domain/Sheet.cpp
+    src/domain/SheetRepository.cpp
+    src/domain/Schema.cpp
+    src/domain/SheetService.cpp
+)
+set_target_properties(CharacterZeroCli PROPERTIES OUTPUT_NAME cz)
+target_include_directories(CharacterZeroCli PRIVATE src)
+target_link_libraries(CharacterZeroCli PRIVATE
+    nlohmann_json::nlohmann_json
+    SQLiteCpp
+)
+target_compile_definitions(CharacterZeroCli PRIVATE
+    CZ_DATA_DIR="${CMAKE_SOURCE_DIR}/data"
+    CZ_MIGRATIONS_DIR="${CMAKE_SOURCE_DIR}/src/db/migrations"
+    CZ_WEB_ROOT="${CMAKE_SOURCE_DIR}/web"
+)
+if(MSVC)
+    target_compile_options(CharacterZeroCli PRIVATE /W4)
+else()
+    target_compile_options(CharacterZeroCli PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 include(CTest)
 if(CZ_ENABLE_E2E_TESTS AND NOT BUILD_TESTING)
     message(FATAL_ERROR "CZ_ENABLE_E2E_TESTS requires BUILD_TESTING=ON.")
@@ -78,9 +121,14 @@ if(BUILD_TESTING)
         tests/router_put_test.cpp
         src/server/Router.cpp
         src/db/Database.cpp
+        src/domain/GameSession.cpp
+        src/domain/GameSessionRepository.cpp
+        src/domain/GameSessionService.cpp
+        src/domain/RandomCharacterGenerator.cpp
         src/domain/Sheet.cpp
         src/domain/SheetRepository.cpp
         src/domain/Schema.cpp
+        src/domain/SheetService.cpp
     )
 
     target_include_directories(CharacterZeroRouterPutTest PRIVATE src)
@@ -91,6 +139,7 @@ if(BUILD_TESTING)
     )
     target_compile_definitions(CharacterZeroRouterPutTest PRIVATE
         CZ_TEST_MIGRATIONS_DIR="${CMAKE_SOURCE_DIR}/src/db/migrations"
+        CZ_TEST_WEB_ROOT="${CMAKE_SOURCE_DIR}/web"
     )
 
     if(MSVC)
@@ -100,6 +149,26 @@ if(BUILD_TESTING)
     endif()
 
     add_test(NAME CharacterZeroRouterPutTest COMMAND CharacterZeroRouterPutTest)
+
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(
+            NAME CharacterZeroCliTest
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_SOURCE_DIR}/tests/cli_integration_test.py"
+                    "$<TARGET_FILE:CharacterZeroCli>"
+        )
+        add_test(
+            NAME CharacterZeroEquipmentDatasetTest
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_SOURCE_DIR}/tests/equipment_dataset_test.py"
+        )
+        add_test(
+            NAME CharacterZeroDatasetValidation
+            COMMAND "${Python3_EXECUTABLE}"
+                    "${CMAKE_SOURCE_DIR}/tools/validate_dataset.py"
+        )
+    endif()
 
     find_program(NODE_EXECUTABLE NAMES node)
     if(NODE_EXECUTABLE)
@@ -114,6 +183,36 @@ if(BUILD_TESTING)
                 NAME CharacterZeroSheetEditTest
                 COMMAND "${NODE_EXECUTABLE}" --test
                         "${CMAKE_SOURCE_DIR}/tests/sheet_edit_test.js"
+            )
+            add_test(
+                NAME CharacterZeroDesignTokensTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/design_tokens_test.js"
+            )
+            add_test(
+                NAME CharacterZeroStatsRaceTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/stats_race_test.js"
+            )
+            add_test(
+                NAME CharacterZeroFeaturesAssociationTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/features_association_test.js"
+            )
+            add_test(
+                NAME CharacterZeroEquipmentRollTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/equipment_roll_test.js"
+            )
+            add_test(
+                NAME CharacterZeroEquipmentProficiencyTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/equipment_proficiency_test.js"
+            )
+            add_test(
+                NAME CharacterZeroDerivedStatsTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/derived_stats_test.js"
             )
         endif()
     endif()
@@ -145,9 +244,14 @@ if(BUILD_TESTING)
             tests/e2e/server.cpp
             src/server/Router.cpp
             src/db/Database.cpp
+            src/domain/GameSession.cpp
+            src/domain/GameSessionRepository.cpp
+            src/domain/GameSessionService.cpp
+            src/domain/RandomCharacterGenerator.cpp
             src/domain/Sheet.cpp
             src/domain/SheetRepository.cpp
             src/domain/Schema.cpp
+            src/domain/SheetService.cpp
         )
         target_include_directories(CharacterZeroE2EServer PRIVATE src)
         target_link_libraries(CharacterZeroE2EServer PRIVATE
@@ -166,7 +270,9 @@ if(BUILD_TESTING)
             COMMAND "${CMAKE_COMMAND}" -E env
                     "CZ_BUILD_DIR=${CMAKE_BINARY_DIR}"
                     "CZ_E2E_SERVER_PATH=$<TARGET_FILE:CharacterZeroE2EServer>"
+                    "CZ_CLI_PATH=$<TARGET_FILE:CharacterZeroCli>"
                     "CZ_E2E_PORT=18088"
+                    "CZ_E2E_TMPDIR=${CMAKE_BINARY_DIR}"
                     "${NPM_EXECUTABLE}" --prefix "${CMAKE_SOURCE_DIR}/tests/e2e" test
         )
         set_tests_properties(CharacterZeroBrowserE2E PROPERTIES

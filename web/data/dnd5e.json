@@ -1,5 +1,5 @@
 {
-  "__v": 15,
+  "__v": 17,
   "manuals": [
     {
       "value": "d_d_5th_manuale_del_giocatore",
@@ -214,6 +214,20 @@
           "percezione",
           "sopravvivenza"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
       }
     },
     {
@@ -356,6 +370,21 @@
       "skill_choices": {
         "count": 3,
         "options": "any"
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": [
+          "balestra_a_mano",
+          "spada_lunga",
+          "stocco",
+          "spada_corta"
+        ]
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     },
     {
@@ -483,6 +512,16 @@
           "religione",
           "storia"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     },
     {
@@ -597,6 +636,25 @@
           "religione",
           "sopravvivenza"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "randello",
+          "pugnale",
+          "dardo",
+          "giavellotto",
+          "mazza",
+          "bastone_ferrato",
+          "scimitarra",
+          "falcetto",
+          "fionda",
+          "lancia"
+        ]
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     },
     {
@@ -765,6 +823,20 @@
           "sopravvivenza",
           "storia"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
       }
     },
     {
@@ -956,6 +1028,21 @@
           "persuasione",
           "rapidita_di_mano"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": [
+          "balestra_a_mano",
+          "spada_lunga",
+          "stocco",
+          "spada_corta"
+        ]
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     },
     {
@@ -1106,6 +1193,20 @@
           "religione",
           "storia"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "pugnale",
+          "dardo",
+          "fionda",
+          "bastone_ferrato",
+          "balestra_leggera"
+        ]
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     },
     {
@@ -1219,6 +1320,22 @@
           "religione",
           "storia"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": [
+          "spada_corta"
+        ]
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": [
+          "spada_corta"
+        ]
       }
     },
     {
@@ -1319,6 +1436,20 @@
           "persuasione",
           "religione"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
       }
     },
     {
@@ -1433,6 +1564,20 @@
           "percezione",
           "sopravvivenza"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [
+          "simple",
+          "martial"
+        ],
+        "weapons": []
       }
     },
     {
@@ -1576,6 +1721,20 @@
           "persuasione",
           "religione"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "pugnale",
+          "dardo",
+          "fionda",
+          "bastone_ferrato",
+          "balestra_leggera"
+        ]
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     },
     {
@@ -1723,6 +1882,18 @@
           "religione",
           "storia"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": []
       }
     },
     {
@@ -1796,6 +1967,16 @@
           "percezione",
           "storia"
         ]
+      },
+      "weapon_proficiencies": {
+        "categories": [
+          "simple"
+        ],
+        "weapons": []
+      },
+      "multiclass_weapon_proficiencies": {
+        "categories": [],
+        "weapons": []
       }
     }
   ],
@@ -2041,7 +2222,16 @@
       },
       "skill_grants": [
         "percezione"
-      ]
+      ],
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "spada_lunga",
+          "spada_corta",
+          "arco_corto",
+          "arco_lungo"
+        ]
+      }
     },
     {
       "name": "Elfo dei Boschi",
@@ -2054,7 +2244,16 @@
       },
       "skill_grants": [
         "percezione"
-      ]
+      ],
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "spada_lunga",
+          "spada_corta",
+          "arco_corto",
+          "arco_lungo"
+        ]
+      }
     },
     {
       "name": "Elfo Oscuro",
@@ -2067,7 +2266,15 @@
       },
       "skill_grants": [
         "percezione"
-      ]
+      ],
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "stocco",
+          "spada_corta",
+          "balestra_a_mano"
+        ]
+      }
     },
     {
       "name": "Gnomo delle Foreste",
@@ -2144,6 +2351,15 @@
       "stat_bonuses": {
         "con": 2,
         "wis": 1
+      },
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "ascia_da_battaglia",
+          "ascia",
+          "martello_leggero",
+          "martello_da_guerra"
+        ]
       }
     },
     {
@@ -2154,6 +2370,15 @@
       "stat_bonuses": {
         "con": 2,
         "str": 2
+      },
+      "weapon_proficiencies": {
+        "categories": [],
+        "weapons": [
+          "ascia_da_battaglia",
+          "ascia",
+          "martello_leggero",
+          "martello_da_guerra"
+        ]
       }
     },
     {

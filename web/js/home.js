@@ -1,5 +1,20 @@
 const container = document.getElementById('sheets-container');
 const countEl   = document.getElementById('count');
+const randomBtn = document.getElementById('random-sheet-btn');
+
+randomBtn.addEventListener('click', async () => {
+  const label = randomBtn.textContent;
+  randomBtn.disabled = true;
+  randomBtn.textContent = 'Generazione…';
+  try {
+    const { id } = await api.random();
+    window.location.href = `/sheet.html?id=${id}`;
+  } catch (e) {
+    UI.toast(e.message, 'error');
+    randomBtn.disabled = false;
+    randomBtn.textContent = label;
+  }
+});
 
 async function renderHome() {
   UI.skeleton(container, 3);

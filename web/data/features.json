@@ -1,5 +1,5 @@
 {
-  "__v": 6,
+  "__v": 7,
   "class_features": {
     "barbaro": [
       {
@@ -4421,5 +4421,23 @@
         "level": 1
       }
     ]
+  },
+  "aliases": {
+    "race_features": {
+      "Elfo Alto": "Alto Elfo",
+      "Elfo dei Boschi": "Elfo del Bosco",
+      "Elfo Oscuro": "Drow",
+      "Halfling Piedileggeri": "Halfling Piedelesto",
+      "Mezzelfo": "Mezz'Elfo"
+    },
+    "background_features": {
+      "Accolito": "Pellegrino",
+      "Ciarlatano": "Cercatore di Fortuna",
+      "Eroe Popolare": "Eroe del Popolo",
+      "Intrattenitore": "Acrobata",
+      "Monello": "Orfano di Strada",
+      "Sapiente": "Accademico",
+      "Nobile di Waterdeep": "Viveur"
+    }
   }
 }

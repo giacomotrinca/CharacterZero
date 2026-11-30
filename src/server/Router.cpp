@@ -1,17 +1,18 @@
 #include "server/Router.h"
 #include "server/Json.h"
 #include "domain/Schema.h"
+#include "domain/RandomCharacterGenerator.h"
 
-#include <algorithm>
-#include <cctype>
+#include <cstdint>
+#include <filesystem>
 #include <optional>
+#include <random>
 #include <string>
+#include <utility>
 
 namespace cz {
 
 namespace {
-
-constexpr size_t kMaxNameLength = 200;
 
 void sendJson(httplib::Response& res, int status, const Json& body) {
     res.status = status;
@@ -32,17 +33,11 @@ std::optional<long long> parseId(const std::string& s) {
     } catch (...) { return std::nullopt; }
 }
 
-std::string trim(std::string s) {
-    auto notSpace = [](unsigned char c){ return !std::isspace(c); };
-    s.erase(s.begin(), std::find_if(s.begin(), s.end(), notSpace));
-    s.erase(std::find_if(s.rbegin(), s.rend(), notSpace).base(), s.end());
-    return s;
 }
 
-}
-
-Router::Router(httplib::Server& server, SheetRepository& repo, const std::string& webRoot)
-    : server_(server), repo_(repo), webRoot_(webRoot) {}
+Router::Router(httplib::Server& server, SheetService& service,
+               GameSessionService& gameSessions, const std::string& webRoot)
+    : server_(server), service_(service), gameSessions_(gameSessions), webRoot_(webRoot) {}
 
 void Router::registerAll() {
     registerApi();
@@ -60,20 +55,185 @@ void Router::registerApi() {
 
     server_.Get("/api/sheets", [this](const httplib::Request&, httplib::Response& res) {
         Json arr = Json::array();
-        for (const auto& s : repo_.list()) arr.push_back(s.toJsonSummary());
+        for (const auto& s : service_.list()) arr.push_back(s.toJsonSummary());
         sendJson(res, 200, arr);
     });
+
+    server_.Get(R"(/api/sheets/(\d+)/game-sessions)",
+        [this](const httplib::Request& req, httplib::Response& res) {
+            const auto sheetId = parseId(req.matches[1]);
+            if (!sheetId) { sendError(res, 400, "Invalid sheet id"); return; }
+            try {
+                Json sessions = Json::array();
+                for (const auto& session : gameSessions_.listForSheet(*sheetId)) {
+                    sessions.push_back(session.toJson());
+                }
+                sendJson(res, 200, sessions);
+            } catch (const GameSessionNotFoundError& error) {
+                sendError(res, 404, error.what());
+            }
+        });
+
+    server_.Post(R"(/api/sheets/(\d+)/game-sessions)",
+        [this](const httplib::Request& req, httplib::Response& res) {
+            const auto sheetId = parseId(req.matches[1]);
+            if (!sheetId) { sendError(res, 400, "Invalid sheet id"); return; }
+            Json body = Json::parse(req.body, nullptr, false);
+            if (body.is_discarded() || !body.is_object()) {
+                sendError(res, 400, "Invalid JSON body"); return;
+            }
+            for (auto it = body.begin(); it != body.end(); ++it) {
+                if (it.key() != "title") {
+                    sendError(res, 400, "Unsupported session field"); return;
+                }
+            }
+            if (body.contains("title") && !body["title"].is_string()) {
+                sendError(res, 400, "Title must be a string"); return;
+            }
+            const auto title = body.value("title", std::string("Sessione"));
+            try {
+                const auto session = gameSessions_.start(*sheetId, title);
+                sendJson(res, 201, session.toJson());
+            } catch (const GameSessionNotFoundError& error) {
+                sendError(res, 404, error.what());
+            } catch (const GameSessionConflictError& error) {
+                sendError(res, 409, error.what());
+            } catch (const GameSessionValidationError& error) {
+                sendError(res, 400, error.what());
+            } catch (const SQLite::Exception&) {
+                sendError(res, 409, "A game session is already active for this sheet");
+            }
+        });
+
+    server_.Put(R"(/api/sheets/(\d+)/game-sessions/(\d+))",
+        [this](const httplib::Request& req, httplib::Response& res) {
+            const auto sheetId = parseId(req.matches[1]);
+            const auto sessionId = parseId(req.matches[2]);
+            if (!sheetId || !sessionId) { sendError(res, 400, "Invalid id"); return; }
+            Json body = Json::parse(req.body, nullptr, false);
+            if (body.is_discarded() || !body.is_object()) {
+                sendError(res, 400, "Invalid JSON body"); return;
+            }
+
+            std::optional<std::string> title;
+            std::optional<Json> state;
+            for (auto it = body.begin(); it != body.end(); ++it) {
+                if (it.key() != "title" && it.key() != "state") {
+                    sendError(res, 400, "Unsupported session field"); return;
+                }
+            }
+            if (body.contains("title")) {
+                if (!body["title"].is_string()) {
+                    sendError(res, 400, "Title must be a string"); return;
+                }
+                title = body["title"].get<std::string>();
+            }
+            if (body.contains("state")) state = body["state"];
+
+            try {
+                if (!gameSessions_.update(*sheetId, *sessionId, std::move(title),
+                                          std::move(state))) {
+                    sendError(res, 404, "Game session not found"); return;
+                }
+                res.status = 204;
+            } catch (const GameSessionNotFoundError& error) {
+                sendError(res, 404, error.what());
+            } catch (const GameSessionConflictError& error) {
+                sendError(res, 409, error.what());
+            } catch (const GameSessionValidationError& error) {
+                sendError(res, 400, error.what());
+            }
+        });
+
+    server_.Post(R"(/api/sheets/(\d+)/game-sessions/(\d+)/end)",
+        [this](const httplib::Request& req, httplib::Response& res) {
+            const auto sheetId = parseId(req.matches[1]);
+            const auto sessionId = parseId(req.matches[2]);
+            if (!sheetId || !sessionId) { sendError(res, 400, "Invalid id"); return; }
+            try {
+                if (!gameSessions_.end(*sheetId, *sessionId)) {
+                    sendError(res, 404, "Game session not found"); return;
+                }
+                const auto session = gameSessions_.get(*sessionId);
+                if (!session) { sendError(res, 404, "Game session not found"); return; }
+                sendJson(res, 200, session->toJson());
+            } catch (const GameSessionNotFoundError& error) {
+                sendError(res, 404, error.what());
+            } catch (const GameSessionConflictError& error) {
+                sendError(res, 409, error.what());
+            }
+        });
 
     server_.Get(R"(/api/sheets/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
         auto id = parseId(req.matches[1]);
         if (!id) { sendError(res, 400, "Invalid id"); return; }
-        auto s = repo_.get(*id);
+        auto s = service_.get(*id);
         if (!s) { sendError(res, 404, "Sheet not found"); return; }
         sendJson(res, 200, s->toJsonFull());
     });
     // Catch-all per ID non numerici
     server_.Get(R"(/api/sheets/(.+))", [](const httplib::Request&, httplib::Response& res) {
         sendError(res, 400, "Invalid id");
+    });
+
+    server_.Post("/api/sheets/random", [this](const httplib::Request& req, httplib::Response& res) {
+        Json body = Json::parse(req.body, nullptr, false);
+        if (body.is_discarded() || !body.is_object()) {
+            sendError(res, 400, "Invalid JSON body"); return;
+        }
+        for (auto it = body.begin(); it != body.end(); ++it) {
+            if (it.key() != "seed" && it.key() != "level" && it.key() != "name") {
+                sendError(res, 400, "Unsupported random generation option"); return;
+            }
+        }
+
+        int level = 1;
+        if (body.contains("level")) {
+            if (!body["level"].is_number_integer()) {
+                sendError(res, 400, "Level must be an integer"); return;
+            }
+            level = body["level"].get<int>();
+            if (level < 1 || level > 20) {
+                sendError(res, 400, "Level must be between 1 and 20"); return;
+            }
+        }
+
+        if (body.contains("name") && !body["name"].is_string()) {
+            sendError(res, 400, "Name must be a string"); return;
+        }
+
+        std::uint64_t seed = 0;
+        if (body.contains("seed")) {
+            const auto& seedValue = body["seed"];
+            if (seedValue.is_number_unsigned()) {
+                seed = seedValue.get<std::uint64_t>();
+            } else if (seedValue.is_number_integer()) {
+                const auto signedSeed = seedValue.get<long long>();
+                if (signedSeed < 0) {
+                    sendError(res, 400, "Seed must be non-negative"); return;
+                }
+                seed = static_cast<std::uint64_t>(signedSeed);
+            } else {
+                sendError(res, 400, "Seed must be an integer"); return;
+            }
+        } else {
+            std::random_device entropy;
+            seed = (static_cast<std::uint64_t>(entropy()) << 32U) ^ entropy();
+        }
+
+        std::optional<std::string> name;
+        if (body.contains("name")) name = body["name"].get<std::string>();
+        try {
+            RandomCharacterGenerator generator(
+                std::filesystem::path(webRoot_) / "data", seed);
+            auto sheet = generator.generate(level, name);
+            const long long id = service_.create(std::move(sheet));
+            sendJson(res, 201, {{"id", id}, {"seed", seed}, {"level", level}});
+        } catch (const SheetValidationError& e) {
+            sendError(res, 400, e.what());
+        } catch (const std::exception&) {
+            sendError(res, 500, "Unable to generate character");
+        }
     });
 
     server_.Post("/api/sheets", [this](const httplib::Request& req, httplib::Response& res) {
@@ -93,27 +253,15 @@ void Router::registerApi() {
         Sheet s;
         s.kind    = body.value("kind",    std::string{});
         s.subtype = body.value("subtype", std::string{});
-        s.name    = trim(body.value("name", std::string{}));
-        if (body.contains("data")) {
-            if (!body["data"].is_object()) {
-                sendError(res, 400, "Invalid data"); return;
-            }
-            s.data = body["data"];
-        }
+        s.name    = body.value("name",    std::string{});
+        if (body.contains("data")) s.data = body["data"];
 
-        if (!Schema::isValidKind(s.kind)) {
-            sendError(res, 400, "Invalid kind"); return;
+        try {
+            const long long id = service_.create(std::move(s));
+            sendJson(res, 201, {{"id", id}});
+        } catch (const SheetValidationError& e) {
+            sendError(res, 400, e.what());
         }
-        if (!Schema::isValidSubtypeFor(s.kind, s.subtype)) {
-            sendError(res, 400, "Invalid subtype for kind"); return;
-        }
-        if (s.name.empty()) { sendError(res, 400, "Name required"); return; }
-        if (s.name.size() > kMaxNameLength) {
-            sendError(res, 400, "Name too long (max 200)"); return;
-        }
-
-        long long id = repo_.create(s);
-        sendJson(res, 201, {{"id", id}});
     });
 
     server_.Put(R"(/api/sheets/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
@@ -129,20 +277,18 @@ void Router::registerApi() {
             if (!body["name"].is_string()) {
                 sendError(res, 400, "Invalid name"); return;
             }
-            auto n = trim(body["name"].get<std::string>());
-            if (n.empty())               { sendError(res, 400, "Name cannot be empty"); return; }
-            if (n.size() > kMaxNameLength){ sendError(res, 400, "Name too long (max 200)"); return; }
-            name = std::move(n);
+            name = body["name"].get<std::string>();
         }
-        if (body.contains("data")) {
-            if (!body["data"].is_object()) {
-                sendError(res, 400, "Invalid data"); return;
-            }
-            data = body["data"];
-        }
+        if (body.contains("data")) data = body["data"];
 
-        if (!repo_.update(*id, name, data)) { sendError(res, 404, "Sheet not found"); return; }
-        res.status = 204;
+        try {
+            if (!service_.update(*id, std::move(name), std::move(data))) {
+                sendError(res, 404, "Sheet not found"); return;
+            }
+            res.status = 204;
+        } catch (const SheetValidationError& e) {
+            sendError(res, 400, e.what());
+        }
     });
     server_.Put(R"(/api/sheets/(.+))", [](const httplib::Request&, httplib::Response& res) {
         sendError(res, 400, "Invalid id");
@@ -151,7 +297,7 @@ void Router::registerApi() {
     server_.Delete(R"(/api/sheets/(\d+))", [this](const httplib::Request& req, httplib::Response& res) {
         auto id = parseId(req.matches[1]);
         if (!id) { sendError(res, 400, "Invalid id"); return; }
-        if (!repo_.remove(*id)) { sendError(res, 404, "Sheet not found"); return; }
+        if (!service_.remove(*id)) { sendError(res, 404, "Sheet not found"); return; }
         res.status = 204;
     });
     server_.Delete(R"(/api/sheets/(.+))", [](const httplib::Request&, httplib::Response& res) {

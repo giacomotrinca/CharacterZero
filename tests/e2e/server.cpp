@@ -1,5 +1,8 @@
 #include "db/Database.h"
+#include "domain/GameSessionRepository.h"
+#include "domain/GameSessionService.h"
 #include "domain/SheetRepository.h"
+#include "domain/SheetService.h"
 #include "server/Router.h"
 
 #include <csignal>
@@ -41,10 +44,13 @@ int main(int argc, char* argv[]) {
 
         cz::Database db(dbFile, migrationsDir);
         cz::SheetRepository repo(db);
+        cz::SheetService service(repo);
+        cz::GameSessionRepository gameSessionRepository(db);
+        cz::GameSessionService gameSessionService(gameSessionRepository, repo);
         httplib::Server server;
         server.set_payload_max_length(1 * 1024 * 1024);
 
-        cz::Router router(server, repo, webRoot);
+        cz::Router router(server, service, gameSessionService, webRoot);
         router.registerAll();
 
         g_server = &server;

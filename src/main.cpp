@@ -1,5 +1,7 @@
 #include "db/Database.h"
-#include "domain/SheetRepository.h"
+#include "domain/GameSessionRepository.h"
+#include "domain/GameSessionService.h"
+#include "domain/SheetService.h"
 #include "server/Router.h"
 
 #include <httplib.h>
@@ -35,6 +37,9 @@ int main() {
 
         cz::Database db(dataDir / "characterzero.db", migrationsDir);
         cz::SheetRepository repo(db);
+        cz::SheetService service(repo);
+        cz::GameSessionRepository gameSessionRepository(db);
+        cz::GameSessionService gameSessionService(gameSessionRepository, repo);
 
         httplib::Server server;
         server.set_payload_max_length(1 * 1024 * 1024); // 1 MiB
@@ -45,7 +50,7 @@ int main() {
             std::fflush(stdout);
         });
 
-        cz::Router router(server, repo, webRoot);
+        cz::Router router(server, service, gameSessionService, webRoot);
         router.registerAll();
 
         g_server = &server;

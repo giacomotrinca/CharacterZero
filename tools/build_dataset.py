@@ -25,7 +25,7 @@ CHUNKS_FILE = IDX / "chunks.jsonl"
 SPELLS_IN = IDX / "spells.json"
 WEB_DATA = ROOT / "web" / "data"
 
-DATASET_VERSION = 15
+DATASET_VERSION = 17
 
 # mappa manual_id usati in dnd5e.json → source string nei chunks
 MANUAL_ID_TO_SOURCE = {
@@ -192,6 +192,16 @@ def build_classes(catalog):
             "save_profs": canon.SAVE_PROFS.get(cls["value"], []),
             "subclasses": subs,
         }
+        weapon_proficiencies = canon.CLASS_WEAPON_PROFICIENCIES.get(cls["value"])
+        if weapon_proficiencies:
+            entry["weapon_proficiencies"] = weapon_proficiencies
+        multiclass_weapon_proficiencies = (
+            canon.MULTICLASS_WEAPON_PROFICIENCIES.get(cls["value"])
+        )
+        if multiclass_weapon_proficiencies:
+            entry["multiclass_weapon_proficiencies"] = (
+                multiclass_weapon_proficiencies
+            )
         sc = canon.SPELLCASTING.get(cls["value"])
         if sc:
             entry["spellcasting"] = dict(sc)
@@ -228,6 +238,9 @@ def build_races(catalog):
             "manuals": manual_values_of(r["manuals"]),
             "stat_bonuses": meta.get("stat_bonuses", {}),
         }
+        weapon_proficiencies = canon.RACE_WEAPON_PROFICIENCIES.get(r["name"])
+        if weapon_proficiencies:
+            rec["weapon_proficiencies"] = weapon_proficiencies
         if meta.get("half_elf_special"):
             rec["half_elf_special"] = True
         if meta.get("variant_human"):

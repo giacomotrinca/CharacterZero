@@ -1150,3 +1150,24 @@ BACKGROUND_FEATURES = {
         {"name": "Ospite Senza Rivali", "desc": "In cambio della tua compagnia, puoi sempre trovare un luogo dove stare e un pasto caldo nelle case aristocratiche."}
     ],
 }
+
+# Alias espliciti dai nomi canonici in dnd5e.json alle chiavi storiche
+# del catalogo. Le voci senza una corrispondenza verificata restano vuote.
+FEATURE_ALIASES = {
+    "race_features": {
+        "Elfo Alto": "Alto Elfo",
+        "Elfo dei Boschi": "Elfo del Bosco",
+        "Elfo Oscuro": "Drow",
+        "Halfling Piedileggeri": "Halfling Piedelesto",
+        "Mezzelfo": "Mezz'Elfo",
+    },
+    "background_features": {
+        "Accolito": "Pellegrino",
+        "Ciarlatano": "Cercatore di Fortuna",
+        "Eroe Popolare": "Eroe del Popolo",
+        "Intrattenitore": "Acrobata",
+        "Monello": "Orfano di Strada",
+        "Sapiente": "Accademico",
+        "Nobile di Waterdeep": "Viveur",
+    },
+}

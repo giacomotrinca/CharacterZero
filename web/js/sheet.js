@@ -348,7 +348,7 @@ function renderView() {
         <dt>Nome</dt>                              <dd>${escapeHtml(s.name)}</dd>
         <dt>${escapeHtml(subtypeGroupLabel)}</dt>  <dd>${escapeHtml(raceDisplay)}</dd>
         ${dndRows}
-        <dt>Tipo</dt>                              <dd>${escapeHtml(kindLabel)}</dd>
+        <dt>Tipo scheda</dt>                       <dd>${escapeHtml(kindLabel)}</dd>
         <dt>Creata</dt>                            <dd>${fmtDate(s.created_at)}</dd>
         <dt>Aggiornata</dt>                        <dd>${fmtDate(s.updated_at)}</dd>
       </dl>
@@ -361,6 +361,11 @@ function renderView() {
     ${skillsBlock}
     ${spellsBlock}
 
+    <div id="derived-stats-panel"></div>
+    <div id="roll-panel"></div>
+    <div id="equipment-panel"></div>
+    <div id="game-session-panel" class="card game-session-card"></div>
+
     <div class="actions between">
       <a href="/" class="btn ghost">← Indietro</a>
       <div class="actions">
@@ -372,6 +377,20 @@ function renderView() {
 
   document.getElementById('edit-btn').addEventListener('click', renderEdit);
   document.getElementById('delete-btn').addEventListener('click', onDelete);
+  EquipmentWidget.mount(
+    document.getElementById('equipment-panel'),
+    s,
+    updated => {
+      sheet = updated;
+      DerivedStatsWidget.mount(
+        document.getElementById('derived-stats-panel'),
+        updated,
+      );
+    },
+  );
+  DerivedStatsWidget.mount(document.getElementById('derived-stats-panel'), s);
+  RollWidget.mount(document.getElementById('roll-panel'), s);
+  GameSessionWidget.mount(document.getElementById('game-session-panel'), Number(id));
 
   // Click handler per i privilegi
   const featCard = document.getElementById('features-card');

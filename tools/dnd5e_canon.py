@@ -183,6 +183,58 @@ CLASSES = [
     },
 ]
 
+# Competenze nelle armi per classe (PHB; IDs canonici del catalogo equipment.json).
+CLASS_WEAPON_PROFICIENCIES = {
+    "barbaro": {"categories": ["simple", "martial"], "weapons": []},
+    "bardo": {
+        "categories": ["simple"],
+        "weapons": ["balestra_a_mano", "spada_lunga", "stocco", "spada_corta"],
+    },
+    "chierico": {"categories": ["simple"], "weapons": []},
+    "druido": {
+        "categories": [],
+        "weapons": [
+            "randello", "pugnale", "dardo", "giavellotto", "mazza",
+            "bastone_ferrato", "scimitarra", "falcetto", "fionda", "lancia",
+        ],
+    },
+    "guerriero": {"categories": ["simple", "martial"], "weapons": []},
+    "ladro": {
+        "categories": ["simple"],
+        "weapons": ["balestra_a_mano", "spada_lunga", "stocco", "spada_corta"],
+    },
+    "mago": {
+        "categories": [],
+        "weapons": ["pugnale", "dardo", "fionda", "bastone_ferrato", "balestra_leggera"],
+    },
+    "monaco": {"categories": ["simple"], "weapons": ["spada_corta"]},
+    "paladino": {"categories": ["simple", "martial"], "weapons": []},
+    "ranger": {"categories": ["simple", "martial"], "weapons": []},
+    "stregone": {
+        "categories": [],
+        "weapons": ["pugnale", "dardo", "fionda", "bastone_ferrato", "balestra_leggera"],
+    },
+    "warlock": {"categories": ["simple"], "weapons": []},
+    "artefice": {"categories": ["simple"], "weapons": []},
+}
+
+# Competenze ottenute entrando in una classe come multiclasse (PHB, cap. 6).
+MULTICLASS_WEAPON_PROFICIENCIES = {
+    "barbaro": {"categories": ["simple", "martial"], "weapons": []},
+    "bardo": {"categories": [], "weapons": []},
+    "chierico": {"categories": [], "weapons": []},
+    "druido": {"categories": [], "weapons": []},
+    "guerriero": {"categories": ["simple", "martial"], "weapons": []},
+    "ladro": {"categories": [], "weapons": []},
+    "mago": {"categories": [], "weapons": []},
+    "monaco": {"categories": ["simple"], "weapons": ["spada_corta"]},
+    "paladino": {"categories": ["simple", "martial"], "weapons": []},
+    "ranger": {"categories": ["simple", "martial"], "weapons": []},
+    "stregone": {"categories": [], "weapons": []},
+    "warlock": {"categories": ["simple"], "weapons": []},
+    "artefice": {"categories": [], "weapons": []},
+}
+
 # --- Background base (Manuale del Giocatore) -------------------------------
 # Livelli a cui ogni classe ottiene un Aumento Caratteristica o Talento (PHB cap.3).
 # Default: 4, 8, 12, 16, 19. Eccezioni: Guerriero +6 e +14, Ladro +10.
@@ -595,6 +647,29 @@ RACES = [
     {"name": "Umano",                "stat_bonuses": {"str": 1, "dex": 1, "con": 1, "int": 1, "wis": 1, "cha": 1}},
     {"name": "Umano Variante",       "stat_bonuses": {}, "variant_human": True},
 ]
+
+RACE_WEAPON_PROFICIENCIES = {
+    "Elfo Alto": {
+        "categories": [],
+        "weapons": ["spada_lunga", "spada_corta", "arco_corto", "arco_lungo"],
+    },
+    "Elfo dei Boschi": {
+        "categories": [],
+        "weapons": ["spada_lunga", "spada_corta", "arco_corto", "arco_lungo"],
+    },
+    "Elfo Oscuro": {
+        "categories": [],
+        "weapons": ["stocco", "spada_corta", "balestra_a_mano"],
+    },
+    "Nano delle Colline": {
+        "categories": [],
+        "weapons": ["ascia_da_battaglia", "ascia", "martello_leggero", "martello_da_guerra"],
+    },
+    "Nano delle Montagne": {
+        "categories": [],
+        "weapons": ["ascia_da_battaglia", "ascia", "martello_leggero", "martello_da_guerra"],
+    },
+}
 
 # Talenti canonici del Manuale del Giocatore (capitolo Opzioni di Personalizzazione).
 # Necessario per: Umano Variante (1 talento al 1° livello) e ASI (4°/8°/12°/16°/19°).

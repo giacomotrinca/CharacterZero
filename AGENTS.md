@@ -36,18 +36,27 @@ src/
     migrations/
       001_init.sql                 # sheets table
       002_aragorn_details.sql      # seed data
+      003_game_sessions.sql        # play-session history/runtime state
   domain/
-    Sheet.{h,cpp}                  # entity + to JSON
-    SheetRepository.{h,cpp}        # CRUD SQL
-    Schema.{h,cpp}                 # definizioni kind/subtype
+    Sheet.{h,cpp}                    # entity + to JSON
+    SheetRepository.{h,cpp}          # CRUD SQL
+    SheetService.{h,cpp}             # validazione e use case condivisi
+    GameSession.{h,cpp}               # runtime snapshot, separato da sheets.data
+    GameSessionRepository.{h,cpp}     # persistenza sessioni
+    GameSessionService.{h,cpp}        # validazione e use case sessioni
+    RandomCharacterGenerator.{h,cpp} # generatore deterministico per seed
+    Schema.{h,cpp}                   # definizioni kind/subtype
   server/
-    Json.h                         # alias cz::Json = nlohmann::json
-    Router.{h,cpp}                 # registra route API + static mount
+    Json.h                           # alias cz::Json = nlohmann::json
+    Router.{h,cpp}                   # registra route API + static mount
+  cli/
+    main.cpp                         # CLI offline `cz`
 web/
   index.html                       # home page (lista schede)
   new.html                         # creazione personaggio (wizard)
   sheet.html                       # visualizzazione / modifica
   spells.html                      # grimorio esplorativo
+  assets/portraits/                # ritratti predefiniti CC0
   css/
     theme.css                      # design tokens, base, tipografia
     layout.css                     # tutti i componenti
@@ -64,14 +73,26 @@ web/
     spells.js                      # SpellsWidget (incantesimi scheda)
     spells-browser.js              # grimorio browser (filtri, modal)
     features.js                    # FeaturesCache (privilegi)
+    equipment-rules.js             # calcolo competenza, modificatori e dadi
+    equipment.js                   # inventario armi/armature e tiri
+    derived-stats.js               # CA, iniziativa e percezione passiva
+    derived-stats-widget.js        # riepilogo valori derivati della scheda
+    rolls.js                       # RollWidget: prove, abilità, TS e registro
   data/
     dnd5e.json                     # classi, sottoclassi, background, razze, talenti, ASI, spell_slots, tasha_expanded
     spells.json                    # 429 incantesimi indicizzati
     features.json                  # privilegi di classe/sottoclasse/razza/background
+    equipment.json                 # proprietà armi/armature con fonte e pagina
+    portraits.json                 # catalogo ritratti predefiniti e provenienza
 data/                              # creata a runtime (SQLite DB qui)
 tools/                             # pipeline Python offline (estrazione manuali, dataset)
-tests/router_put_test.cpp          # regressioni API POST/PUT (CTest)
+tests/router_put_test.cpp          # regressioni API schede/sessioni (CTest)
+tests/cli_integration_test.py      # CRUD, generazione e sessioni CLI
+tests/equipment_dataset_test.py    # catalogo proprietà armi/armature
+tests/features_association_test.js # alias canonici senza match fuzzy
+tests/stats_race_test.js           # validazione bonus razziali (Node.js)
 tests/sheet_edit_test.js           # regressione serializzazione campi scheda (CTest/Node.js)
+tests/design_tokens_test.js        # contrasto minimo dei token testuali (CTest/Node.js)
 tests/e2e/                         # E2E Playwright opt-in (server e DB temporanei)
 TESTS.md                           # registro test e gap di verifica
 ```
@@ -101,6 +122,10 @@ Base path `/api`. Tutto JSON. Payload max 1 MiB.
 | POST | `/api/sheets` | `{kind, subtype, name, data?}` → `{id}` 201 |
 | PUT | `/api/sheets/:id` | PATCH di `name`/`data`. **Non** modifica `kind`/`subtype` |
 | DELETE | `/api/sheets/:id` | 204 / 404 |
+| GET | `/api/sheets/:id/game-sessions` | Storico sessioni (404 se scheda assente) |
+| POST | `/api/sheets/:id/game-sessions` | Avvia sessione; una sola attiva per scheda, copia l'ultimo stato |
+| PUT | `/api/sheets/:id/game-sessions/:sessionId` | Aggiorna titolo e/o stato di gioco |
+| POST | `/api/sheets/:id/game-sessions/:sessionId/end` | Chiude la sessione attiva |
 
 Risposte errore: `{ "error": "..." }` con status 4xx.
 
@@ -118,7 +143,18 @@ Graceful shutdown su SIGINT/SIGTERM.
 
 ## Modello dati
 
-Tabella unica `sheets`:
+La build permanente del personaggio resta in `sheets.data`. Lo stato temporaneo è
+persistito separatamente in `game_sessions`; l'indice parziale garantisce al massimo
+una sessione attiva per scheda. Le sessioni concluse rimangono nello storico e la
+nuova sessione copia lo stato dell'ultima.
+
+`game_sessions.state` accetta solo l'oggetto runtime: `hp_current`, `hp_max`,
+`temp_hp`, `exhaustion` (0–6), `inspiration`, `conditions` (ID inglesi canonici)
+`notes` e `roll_log` (massimo 50 tiri strutturati). I punti ferita sono interi
+non negativi, con `hp_current <= hp_max`; le note hanno limite 2000 caratteri.
+Non copiare questi campi in `sheets.data`.
+
+Tabella `sheets`:
 
 | Colonna | Tipo | Note |
 |---------|------|------|
@@ -179,8 +215,9 @@ schema in `sessionStorage`. Helper: `kindLabel()`, `subtypeGroupLabel()`,
 ## Frontend — widget JS
 
 Niente framework, niente bundler. Ogni file è un IIFE che espone un costruttore/oggetto
-globale. `new.html` e `sheet.html` includono i widget in ordine:
-`api.js → token.js → stats.js → multiclass.js → skills.js → spells.js → ui.js → [controller]`.
+globale. `sheet.html` include i widget in ordine:
+`api.js → token.js → stats.js → multiclass.js → skills.js → spells.js → ui.js`
+`→ features.js → equipment-rules.js → equipment.js → game-session.js → rolls.js → sheet.js`.
 
 | File | Righe | Export | Scopo |
 |------|-------|--------|-------|
@@ -192,6 +229,12 @@ globale. `new.html` e `sheet.html` includono i widget in ordine:
 | `skills.js` | 239 | `SkillsWidget` | 18 abilità, concessioni fisse/scelte classe/razza |
 | `spells.js` | 430 | `SpellsWidget` | Incantesimi per scheda, slot pool multiclasse, prep modes |
 | `features.js` | 90 | `FeaturesCache` | Privilegi classi/sottoclassi/razze/background |
+| `game-session.js` | — | `GameSessionWidget` | Stato runtime e storico sessioni |
+| `equipment-rules.js` | — | `EquipmentRules` | Competenza, modificatori d'attacco/danni e dadi |
+| `equipment.js` | — | `EquipmentWidget` | Inventario, armature, TPC e danni |
+| `derived-stats.js` | — | `DerivedStats` | CA, iniziativa e percezione passiva |
+| `derived-stats-widget.js` | — | `DerivedStatsWidget` | Riepilogo calcolato nella scheda |
+| `rolls.js` | — | `RollWidget` | Prove, abilità, tiri salvezza con vantaggio/svantaggio |
 | `spells-browser.js` | 327 | — (IIFE) | Grimorio esplorativo con filtri, modal dettaglio |
 | `home.js` | 37 | `renderHome()` | Lista schede |
 | `new.js` | 351 | — (script) | Wizard creazione (4 step) |
@@ -200,10 +243,12 @@ globale. `new.html` e `sheet.html` includono i widget in ordine:
 ### DndCache (`api.js`)
 
 Carica `web/data/dnd5e.json` (cache `sessionStorage` `cz_dnd`, version bump via `__v`
-numerico — attualmente `14`). Helper principali:
+numerico — attualmente `17`). Classe e razza includono `weapon_proficiencies`;
+le classi hanno anche `multiclass_weapon_proficiencies`.
 
 - `manuals()`, `manualLabel()` — 6 manuali
 - `classes()` — 13 classi con `spellcasting`, `subclass_level`, `asi_levels`, `save_profs`
+  e competenze nelle armi (distinte tra classe iniziale e multiclasse)
 - `resolveClass()` — legacy alias
 - `subclasses(class, sources)`, `subclassDef(class, subclass)`
 - `backgrounds(sources)`, `races(sources)`, `feats(sources)`
@@ -217,7 +262,8 @@ numerico — attualmente `14`). Helper principali:
 
 ### FeaturesCache (`features.js`)
 
-Carica `web/data/features.json` (cache `cz_features`, version `5`).
+Carica `web/data/features.json` (cache `cz_features`, versione `7`). Le associazioni
+razza/background usano alias espliciti in `features.json`; niente match parziali.
 Helper: `classFeatures()`, `subclassFeatures()`, `raceFeatures()`, `backgroundFeatures()`.
 Usato da `sheet.js` per renderizzare la sezione "Privilegi".
 
@@ -225,9 +271,10 @@ Usato da `sheet.js` per renderizzare la sezione "Privilegi".
 
 | File | Entità | Uso |
 |------|--------|-----|
-| `dnd5e.json` | 6 manuals, 13 classes, 103 subclasses, 22 backgrounds, 15 races, 42 feats, 18 skills, spell_slots, tasha_expanded | Creator e editor |
+| `dnd5e.json` | 6 manuals, 13 classes con competenze armi, 103 subclasses, 22 backgrounds, 15 races, 42 feats, 18 skills, spell_slots, tasha_expanded | Creator, tiri e editor |
 | `spells.json` | 429 spells con nome/EN/livello/scuola/tempo/gittata/componenti/durata/descrizione/classi/target/tags | Grimorio + spells widget |
 | `features.json` | Privilegi classe/sottoclasse/razza/background con descrizioni | Sezione privilegi |
+| `equipment.json` | v3: 36 armi con dadi/tipo danno, 13 armature e fonti/pagine | Inventario e tiri |
 
 ### Dataset — rigenerazione
 
@@ -236,6 +283,7 @@ python3 tools/build_tasha_expanded.py   # (opzionale, se aggiorni mappe)
 python3 tools/build_catalog.py          # da chunks OCR
 python3 tools/build_dataset.py          # merge → web/data/{dnd5e,spells}.json
 python3 tools/build_features.py         # → web/data/features.json
+python3 tools/build_equipment.py        # → web/data/equipment.json
 ```
 
 ### Dataset version bump
@@ -244,6 +292,7 @@ Quando modifichi la **forma** di un dataset (nuovo campo, struttura cambiata), i
 la versione corrispondente nel JS e nel generatore Python:
 - `dnd5e.json` → `DndCache._version` in `api.js` + `DATASET_VERSION` in `build_dataset.py`
 - `features.json` → `VERSION` in `features.js` + `DATASET_VERSION` in `build_features.py`
+- `equipment.json` → `DATASET_VERSION` in `build_equipment.py`
 
 ## Dataset 5e — pipeline tools
 
@@ -346,7 +395,7 @@ Ogni slot: `kind:'asi'` (con `plus` +2 a una stat o +1/+1 a due) o `kind:'feat'`
 ## Debiti tecnici (priorità decrescente)
 
 1. `CZ_*` definitions puntano al source tree → binario non rilocabile.
-2. Copertura test ancora minima (API, serializzazione edit, E2E base), nessuna CI, nessun `.clang-format`.
+2. Copertura test ancora minima (API, UI, E2E base), nessuna CI, nessun `.clang-format`.
 3. Nessuna paginazione/ricerca su `GET /api/sheets`.
 4. PUT non permette di modificare `kind`/`subtype` (solo `name` + `data`).
 5. Nessuna gestione di `SQLITE_BUSY` (retry/mutex).

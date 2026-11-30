@@ -47,6 +47,9 @@ int main() {
         {
             cz::Database db(testDir / "test.db", CZ_TEST_MIGRATIONS_DIR);
             cz::SheetRepository repo(db);
+            cz::SheetService service(repo);
+            cz::GameSessionRepository gameSessionRepository(db);
+            cz::GameSessionService gameSessionService(gameSessionRepository, repo);
 
             cz::Sheet existing;
             existing.kind = "character";
@@ -55,7 +58,7 @@ int main() {
             const auto existingId = repo.create(existing);
 
             httplib::Server server;
-            cz::Router router(server, repo, "");
+            cz::Router router(server, service, gameSessionService, CZ_TEST_WEB_ROOT);
             router.registerAll();
 
             const int port = server.bind_to_any_port("127.0.0.1");
@@ -73,6 +76,20 @@ int main() {
             httplib::Result invalidPostDataResponse;
             httplib::Result invalidPutNameResponse;
             httplib::Result invalidPutDataResponse;
+            httplib::Result invalidRandomLevelResponse;
+            httplib::Result randomCharacterResponse;
+            httplib::Result initialGameSessionsResponse;
+            httplib::Result missingSheetSessionsResponse;
+            httplib::Result startGameSessionResponse;
+            httplib::Result duplicateGameSessionResponse;
+            httplib::Result invalidGameStateResponse;
+            httplib::Result oversizedGameStateResponse;
+            httplib::Result invalidGameConditionResponse;
+            httplib::Result invalidGameRollResponse;
+            httplib::Result validGameStateResponse;
+            httplib::Result endGameSessionResponse;
+            httplib::Result updateEndedGameSessionResponse;
+            httplib::Result startFollowupGameSessionResponse;
             for (int attempt = 0; attempt < 100; ++attempt) {
                 missingResponse =
                     client.Put("/api/sheets/999999", "{}", "application/json");
@@ -102,6 +119,56 @@ int main() {
                 invalidPutDataResponse = client.Put(
                     "/api/sheets/" + std::to_string(existingId),
                     R"({"name":"Should not apply","data":[]})", "application/json");
+                invalidRandomLevelResponse = client.Post(
+                    "/api/sheets/random", R"({"level":21})", "application/json");
+                randomCharacterResponse = client.Post(
+                    "/api/sheets/random", R"({"seed":7,"level":5})", "application/json");
+                const auto sessionsPath =
+                    "/api/sheets/" + std::to_string(existingId) + "/game-sessions";
+                initialGameSessionsResponse = client.Get(sessionsPath);
+                missingSheetSessionsResponse =
+                    client.Get("/api/sheets/999999/game-sessions");
+                startGameSessionResponse = client.Post(
+                    sessionsPath, R"({"title":"Sessione di prova"})", "application/json");
+                if (startGameSessionResponse && startGameSessionResponse->status == 201) {
+                    const auto createdSession = cz::Json::parse(
+                        startGameSessionResponse->body, nullptr, false);
+                    const auto sessionId = createdSession.is_object()
+                        ? createdSession.value("id", 0LL)
+                        : 0LL;
+                    const auto sessionPath =
+                        sessionsPath + "/" + std::to_string(sessionId);
+                    duplicateGameSessionResponse = client.Post(
+                        sessionsPath, R"({"title":"Sessione duplicata"})", "application/json");
+                    invalidGameStateResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":13,"hp_max":12,"temp_hp":0,"exhaustion":0,"inspiration":false,"conditions":[],"notes":""}})",
+                        "application/json");
+                    oversizedGameStateResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":18446744073709551615,"hp_max":12,"temp_hp":0,"exhaustion":0,"inspiration":false,"conditions":[],"notes":""}})",
+                        "application/json");
+                    invalidGameConditionResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":1,"hp_max":12,"temp_hp":0,"exhaustion":0,"inspiration":false,"conditions":["unknown"],"notes":""}})",
+                        "application/json");
+                    invalidGameRollResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":1,"hp_max":12,"temp_hp":0,"exhaustion":0,"inspiration":false,"conditions":[],"notes":"","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[0],"kept":0,"modifier":4,"total":4,"mode":"normal"}]}})",
+                        "application/json");
+                    validGameStateResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":9,"hp_max":12,"temp_hp":3,"exhaustion":1,"inspiration":true,"conditions":["frightened"],"notes":"Ferita al braccio","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[12],"kept":12,"modifier":4,"total":16,"mode":"normal"}]}})",
+                        "application/json");
+                    endGameSessionResponse = client.Post(
+                        sessionPath + "/end", "", "application/json");
+                    updateEndedGameSessionResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":9,"hp_max":12,"temp_hp":3,"exhaustion":1,"inspiration":true,"conditions":["frightened"],"notes":"Ferita al braccio","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[12],"kept":12,"modifier":4,"total":16,"mode":"normal"}]}})",
+                        "application/json");
+                    startFollowupGameSessionResponse = client.Post(
+                        sessionsPath, R"({"title":"Sessione successiva"})", "application/json");
+                }
                 existingResponse = client.Put(
                     "/api/sheets/" + std::to_string(existingId), "{}", "application/json");
             }
@@ -124,13 +191,87 @@ int main() {
             passed &= expectStatus(
                 invalidPutDataResponse, 400, "PUT with non-object data");
             passed &= expectStatus(
+                invalidRandomLevelResponse, 400, "random character with level over 20");
+            passed &= expectStatus(
+                randomCharacterResponse, 201, "random character creation");
+            passed &= expectStatus(
+                initialGameSessionsResponse, 200, "list game sessions for a sheet");
+            passed &= expectStatus(
+                missingSheetSessionsResponse, 404, "list game sessions for a missing sheet");
+            passed &= expectStatus(
+                startGameSessionResponse, 201, "start a game session");
+            passed &= expectStatus(
+                duplicateGameSessionResponse, 409, "reject a second active game session");
+            passed &= expectStatus(
+                invalidGameStateResponse, 400, "reject invalid runtime hit points");
+            passed &= expectStatus(
+                oversizedGameStateResponse, 400, "reject overflowing runtime hit points");
+            passed &= expectStatus(
+                invalidGameConditionResponse, 400, "reject unknown runtime conditions");
+            passed &= expectStatus(
+                invalidGameRollResponse, 400, "reject malformed game roll log entries");
+            passed &= expectStatus(
+                validGameStateResponse, 204, "save runtime game state");
+            passed &= expectStatus(
+                endGameSessionResponse, 200, "end a game session");
+            passed &= expectStatus(
+                updateEndedGameSessionResponse, 409, "reject updates to an ended session");
+            passed &= expectStatus(
+                startFollowupGameSessionResponse, 201, "start a follow-up session");
+            passed &= expectStatus(
                 existingResponse, 204, "empty update for an existing sheet");
             passed &= expectCondition(
-                repo.list().size() == 1, "invalid POST payloads must not create sheets");
+                repo.list().size() == 2, "invalid POST payloads must not create sheets");
             const auto sheetAfterInvalidPut = repo.get(existingId);
             passed &= expectCondition(
                 sheetAfterInvalidPut && sheetAfterInvalidPut->name == "Test",
                 "invalid PUT payload must not partially update the sheet");
+            auto randomBody = cz::Json::object();
+            if (randomCharacterResponse) {
+                randomBody = cz::Json::parse(randomCharacterResponse->body, nullptr, false);
+            }
+            const auto randomId = randomBody.is_object()
+                ? randomBody.value("id", 0LL)
+                : 0LL;
+            const auto generated = repo.get(randomId);
+            passed &= expectCondition(
+                generated && generated->kind == "character"
+                    && generated->data.value("level", 0) == 5,
+                "random endpoint should persist the requested character level");
+            const auto staticSheet = repo.get(existingId);
+            passed &= expectCondition(
+                staticSheet && staticSheet->data.empty(),
+                "game state must not be written into the static sheet data");
+            auto followupBody = cz::Json::object();
+            if (startFollowupGameSessionResponse) {
+                followupBody = cz::Json::parse(
+                    startFollowupGameSessionResponse->body, nullptr, false);
+            }
+            const auto copiedState = followupBody.is_object()
+                ? followupBody.value("state", cz::Json::object())
+                : cz::Json::object();
+            passed &= expectCondition(
+                copiedState.value("hp_current", -1) == 9
+                    && copiedState.value("conditions", cz::Json::array())
+                        == cz::Json::array({"frightened"})
+                    && copiedState.value("roll_log", cz::Json::array()).empty(),
+                "a follow-up session should carry forward runtime state and clear its roll log");
+            auto firstSessionBody = cz::Json::object();
+            if (startGameSessionResponse) {
+                firstSessionBody = cz::Json::parse(
+                    startGameSessionResponse->body, nullptr, false);
+            }
+            const auto firstSessionId = firstSessionBody.is_object()
+                ? firstSessionBody.value("id", 0LL)
+                : 0LL;
+            const auto followupSessionId = followupBody.is_object()
+                ? followupBody.value("id", 0LL)
+                : 0LL;
+            repo.remove(existingId);
+            passed &= expectCondition(
+                !gameSessionRepository.get(firstSessionId)
+                    && !gameSessionRepository.get(followupSessionId),
+                "deleting a sheet should cascade-delete its play sessions");
         }
     } catch (const std::exception& e) {
         std::cerr << "FAIL: test setup or execution threw: " << e.what() << '\n';

@@ -1,13 +1,15 @@
 #pragma once
 #include <httplib.h>
-#include "domain/SheetRepository.h"
+#include "domain/GameSessionService.h"
+#include "domain/SheetService.h"
 #include <string>
 
 namespace cz {
 
 class Router {
 public:
-    Router(httplib::Server& server, SheetRepository& repo, const std::string& webRoot);
+    Router(httplib::Server& server, SheetService& service,
+           GameSessionService& gameSessions, const std::string& webRoot);
     void registerAll();
 
 private:
@@ -15,7 +17,8 @@ private:
     void registerStatic();
 
     httplib::Server& server_;
-    SheetRepository& repo_;
+    SheetService& service_;
+    GameSessionService& gameSessions_;
     std::string      webRoot_;
 };
 

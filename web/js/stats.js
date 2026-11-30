@@ -80,6 +80,14 @@ const StatsWidget = (() => {
       return out;
     }
 
+    if (def.half_elf_special) {
+      out.cha = 2;
+      for (const k of (state.variant_bonuses || [])) {
+        if (k !== 'cha' && out[k] !== undefined) out[k] += 1;
+      }
+      return out;
+    }
+
     if (state.bonus_mode === 'flexible') {
       for (const [k, v] of Object.entries(state.bonus_flex || {})) {
         if (out[k] !== undefined) out[k] += v;
@@ -135,6 +143,12 @@ const StatsWidget = (() => {
           errs.push(`Talento "${state.variant_feat}": scegli la caratteristica a cui applicare +${fd.stat_bonus_value}.`);
         }
       }
+    } else if (def?.half_elf_special) {
+      const vb = state.variant_bonuses || [];
+      if (vb.length !== 2 || vb[0] === vb[1] || vb.includes('cha')
+          || vb.some(k => !STATS.find(s => s.key === k))) {
+        errs.push('Mezzelfo: scegli due caratteristiche diverse da Carisma a cui assegnare +1.');
+      }
     } else if (state.bonus_mode === 'flexible') {
       const vals = Object.values(state.bonus_flex || {}).filter(v => v > 0);
       const sum = vals.reduce((a,b) => a+b, 0);
@@ -163,6 +177,7 @@ const StatsWidget = (() => {
 
     const def = DndCache.raceDef(raceName);
     const isVariant = !!def?.variant_human;
+    const isHalfElf = !!def?.half_elf_special;
 
     const methodTabs = `
       <div class="seg">
@@ -242,7 +257,7 @@ const StatsWidget = (() => {
 
     // Bonus razziali (sotto la griglia)
     let raceUI = '';
-    if (def && !isVariant) {
+    if (def && !isVariant && !isHalfElf) {
       const stdBonus = Object.entries(def.stat_bonuses || {})
         .map(([k,v]) => `${STATS.find(s=>s.key===k)?.short || k} ${v>0?'+':''}${v}`)
         .join(', ') || 'nessuno';
@@ -294,6 +309,24 @@ const StatsWidget = (() => {
             </label>`;
           })()}
           ${feats.length === 0 ? `<div class="gate-hint">Nessun talento nei manuali selezionati.</div>` : ''}
+        </div>`;
+    } else if (isHalfElf) {
+      const flexibleStats = STATS.filter(stat => stat.key !== 'cha');
+      raceUI = `
+        <div class="race-bonus-block">
+          <div class="rb-title">Mezzelfo — +2 Carisma e +1 a due caratteristiche diverse</div>
+          <div class="vh-pickers">
+            ${[0, 1].map(index => `
+              <label>Bonus flessibile ${index + 1}
+                <select data-half-elf-idx="${index}">
+                  <option value="">— Scegli —</option>
+                  ${flexibleStats.map(stat =>
+                    `<option value="${stat.key}"${state.variant_bonuses[index] === stat.key ? ' selected' : ''}>${stat.label}</option>`
+                  ).join('')}
+                </select>
+              </label>
+            `).join('')}
+          </div>
         </div>`;
     }
 
@@ -409,6 +442,14 @@ const StatsWidget = (() => {
       sel.addEventListener('change', () => {
         const i = parseInt(sel.dataset.vhIdx, 10);
         state.variant_bonuses[i] = sel.value;
+        render(container, state, opts);
+        onChange(state);
+      });
+    });
+    container.querySelectorAll('select[data-half-elf-idx]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const index = parseInt(sel.dataset.halfElfIdx, 10);
+        state.variant_bonuses[index] = sel.value;
         render(container, state, opts);
         onChange(state);
       });

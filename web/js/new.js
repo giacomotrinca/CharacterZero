@@ -12,7 +12,6 @@ const kindGrid          = document.getElementById('kind-grid');
 const stepSubtype       = document.getElementById('step-subtype');
 const stepSources       = document.getElementById('step-sources');
 const stepDetails       = document.getElementById('step-details');
-const subtypeStepLabel  = document.getElementById('subtype-step-label');
 const subtypeFieldLabel = document.getElementById('subtype-field-label');
 const subtypeSel        = document.getElementById('subtype');
 const manualGrid        = document.getElementById('manual-grid');
@@ -140,7 +139,6 @@ function selectKind(card) {
     state.subtype = subtypes[0]?.value || 'human';
   } else {
     const groupLabel = SchemaCache.subtypeGroupLabel(state.kind);
-    subtypeStepLabel.textContent = groupLabel;
     subtypeFieldLabel.textContent = `Scegli ${groupLabel.toLowerCase()}`;
     const subtypes = SchemaCache.kindDef(state.kind)?.subtypes || [];
     subtypeSel.innerHTML = subtypes.map(o =>

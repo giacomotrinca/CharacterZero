@@ -1,0 +1,20 @@
+{
+  "__v": 1,
+  "source": {
+    "title": "RPG Fantasy icons portraits - monsters, heroes, vampires",
+    "author": "Pan długa ryba",
+    "url": "https://opengameart.org/content/rpg-fantasy-icons-portraits-monsters-heroes-vampires",
+    "archive": "free_sample_0.zip",
+    "archive_sha256": "fb0e8ae0dd7479c0563fddac4d128aa82e31be4617dfc4e6ecffb72ed2e2ad26",
+    "license": "CC0-1.0"
+  },
+  "presets": [
+    { "id": "warrior", "label": "Guerriero", "src": "/assets/portraits/warrior.jpg" },
+    { "id": "beast", "label": "Bestia", "src": "/assets/portraits/beast.jpg" },
+    { "id": "tiefling", "label": "Tiefling", "src": "/assets/portraits/tiefling.jpg" },
+    { "id": "wizard", "label": "Mago", "src": "/assets/portraits/wizard.jpg" },
+    { "id": "orc", "label": "Orco", "src": "/assets/portraits/orc.jpg" },
+    { "id": "elf", "label": "Elfo", "src": "/assets/portraits/elf.jpg" },
+    { "id": "adventurer", "label": "Avventuriera", "src": "/assets/portraits/adventurer.jpg" }
+  ]
+}

@@ -25,10 +25,11 @@ OUTPUT = ROOT / "web/data/features.json"
 
 sys.path.insert(0, str(Path(__file__).parent))
 from class_features_data import (
-    CLASS_FEATURES, SUBCLASS_FEATURES, RACE_FEATURES, BACKGROUND_FEATURES
+    BACKGROUND_FEATURES, CLASS_FEATURES, FEATURE_ALIASES,
+    RACE_FEATURES, SUBCLASS_FEATURES,
 )
 
-DATASET_VERSION = 6
+DATASET_VERSION = 7
 
 # Range di pagine per classe [start, end) — PDF index 0-based, verificati sui file OCR.
 CLASS_PDF_RANGE = {
@@ -488,6 +489,7 @@ def main():
         "subclass_features": subclass_features,
         "race_features": race_features,
         "background_features": background_features,
+        "aliases": FEATURE_ALIASES,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT, "w", encoding="utf-8") as f:

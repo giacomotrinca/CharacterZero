@@ -135,7 +135,7 @@ La regressione è coperta da `tests/router_put_test.cpp` e dal target CTest
 
 ### BUG-008 — Payload con tipi errati accettato o trasformato in errore 500
 - **Area**: backend
-- **File**: `src/server/Router.cpp`
+- **File**: `src/server/Router.cpp`, `src/domain/SheetService.cpp`
 - **Tipo**: validazione
 - **Priorità**: P2 (normale)
 - **Stato**: fixato
@@ -147,8 +147,9 @@ ma la richiesta restituiva successo, dando l’impressione che il salvataggio
 fosse riuscito.
 
 ### Fix
-Ora `POST` e `PUT` rifiutano con `400` i campi presenti con tipo non valido.
-I casi sono coperti dal target CTest `CharacterZeroRouterPutTest`.
+Ora `POST` e `PUT` rifiutano con `400` i campi presenti con tipo non valido;
+la validazione semantica è condivisa da API e CLI tramite `SheetService`.
+I casi API sono coperti dal target CTest `CharacterZeroRouterPutTest`.
 
 ### BUG-009 — La modifica conserva campi opzionali che l'utente ha svuotato
 - **Area**: frontend
@@ -165,3 +166,78 @@ uno di questi campi nell'editor, il valore precedente restava nella scheda.
 Prima della serializzazione vengono rimossi i tre campi opzionali; vengono poi
 riaggiunti solo quelli ancora selezionati. `tests/sheet_edit_test.js` verifica
 sia la rimozione sia la conservazione dei valori selezionati.
+
+### BUG-010 — Testi secondari con contrasto insufficiente
+- **Area**: frontend
+- **File**: `web/css/theme.css`, `web/css/layout.css`
+- **Tipo**: UI/accessibilità
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+I token `--ink-muted` e `--ink-faint` avevano un contrasto di circa 3,83:1 e
+1,83:1 sullo sfondo principale, rendendo poco leggibili date, etichette e hint.
+Alcuni dettagli usavano inoltre colori semitrasparenti ancora meno contrastati.
+
+### Fix
+Schiariti i token secondari e sostituiti i colori testuali semitrasparenti con
+token semantici. `tests/design_tokens_test.js` controlla il rapporto minimo
+4,5:1 sulle superfici scure rappresentative.
+
+### BUG-011 — Etichette duplicate per sottotipo e tipo scheda
+- **Area**: frontend
+- **File**: `web/new.html`, `web/js/new.js`, `web/js/sheet.js`
+- **Tipo**: UI
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+Per i PNG il wizard mostrava due intestazioni “Tipo”; nella vista della scheda
+il sottotipo e il tipo scheda avevano entrambi l'etichetta “Tipo”.
+
+### Fix
+L'intestazione del passaggio è ora “Sottotipo” mentre il campo mantiene
+l'etichetta dinamica dello schema; nella vista la categoria della scheda è
+distinta con “Tipo scheda”. La regressione è coperta dall'E2E PNG.
+
+### BUG-012 — Navigazione e azione principale troppo piccole su mobile
+- **Area**: frontend
+- **File**: `web/css/layout.css`, `web/css/theme.css`
+- **Tipo**: UI/accessibilità
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+Su viewport mobile il link “Grimorio” misurava 33,75 px in altezza; navigazione
+e azioni principali erano difficili da toccare con precisione.
+
+### Fix
+Aumentate a 40 px le aree di navigazione e azione, e a 44 px i campi di
+inserimento. L'E2E mobile verifica dimensioni e assenza di overflow orizzontale.
+
+### BUG-013 — Bonus razziali del Mezzelfo incompleti
+- **Area**: frontend/dominio
+- **File**: `web/js/stats.js`
+- **Tipo**: logica
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+Il dataset marca il Mezzelfo con `half_elf_special`, ma il widget statistiche
+applicava solo il +2 a Carisma e non consentiva di assegnare i due +1 distinti.
+
+### Fix
+Il widget ora richiede e serializza due caratteristiche diverse da Carisma,
+applicando +2 a Carisma e +1 a ciascuna scelta. La regressione è coperta da
+`tests/stats_race_test.js`.
+
+### BUG-014 — La generazione casuale non è raggiungibile dall'interfaccia
+- **Area**: frontend
+- **File**: `web/index.html`, `web/js/home.js`
+- **Tipo**: UI
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+La generazione casuale era disponibile solo dalla CLI; dalla home mancava un
+controllo per crearla e aprirla nell'editor visuale.
+
+### Fix
+Aggiunto il pulsante “Scheda casuale” nella home, collegato a
+`POST /api/sheets/random`. Il test browser verifica la creazione, l'apertura
+della scheda e il livello predefinito.

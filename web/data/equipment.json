@@ -1,0 +1,840 @@
+{
+  "__v": 3,
+  "sources": [
+    {
+      "id": "d_d_5th_manuale_del_giocatore",
+      "label": "Manuale del Giocatore"
+    }
+  ],
+  "armor_rules": [
+    {
+      "id": "armatura_leggera",
+      "name": "Armatura leggera",
+      "description": "Aggiunge il modificatore completo di Destrezza alla CA.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144
+    },
+    {
+      "id": "armatura_media",
+      "name": "Armatura media",
+      "description": "Aggiunge alla CA il modificatore di Destrezza, fino a un massimo di +2.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144
+    },
+    {
+      "id": "armatura_pesante",
+      "name": "Armatura pesante",
+      "description": "Non aggiunge il modificatore di Destrezza alla CA.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144
+    },
+    {
+      "id": "requisito_forza",
+      "name": "Requisito di Forza",
+      "description": "Se non soddisfatto, riduce di 3 m la velocità sul terreno.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144
+    },
+    {
+      "id": "svantaggio_furtivita",
+      "name": "Svantaggio alle prove di Furtività",
+      "description": "Chi indossa l'armatura ha svantaggio alle prove di Destrezza (Furtività).",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144
+    },
+    {
+      "id": "scudo",
+      "name": "Scudo",
+      "description": "Uno scudo impugnato aumenta di 2 la CA; si beneficia di un solo scudo.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144
+    }
+  ],
+  "armors": [
+    {
+      "id": "imbottita",
+      "name": "Imbottita",
+      "category": "light",
+      "ac_base": 11,
+      "dexterity_bonus": "full",
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_leggera",
+        "svantaggio_furtivita"
+      ]
+    },
+    {
+      "id": "cuoio",
+      "name": "Cuoio",
+      "category": "light",
+      "ac_base": 11,
+      "dexterity_bonus": "full",
+      "stealth_disadvantage": false,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_leggera"
+      ]
+    },
+    {
+      "id": "cuoio_borchiato",
+      "name": "Cuoio Borchiato",
+      "category": "light",
+      "ac_base": 12,
+      "dexterity_bonus": "full",
+      "stealth_disadvantage": false,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_leggera"
+      ]
+    },
+    {
+      "id": "pelle",
+      "name": "Pelle",
+      "category": "medium",
+      "ac_base": 12,
+      "dexterity_bonus": "max_2",
+      "stealth_disadvantage": false,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_media"
+      ]
+    },
+    {
+      "id": "giaco_di_maglia",
+      "name": "Giaco di Maglia",
+      "category": "medium",
+      "ac_base": 13,
+      "dexterity_bonus": "max_2",
+      "stealth_disadvantage": false,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_media"
+      ]
+    },
+    {
+      "id": "corazza_di_scaglie",
+      "name": "Corazza di Scaglie",
+      "category": "medium",
+      "ac_base": 14,
+      "dexterity_bonus": "max_2",
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_media",
+        "svantaggio_furtivita"
+      ]
+    },
+    {
+      "id": "corazza_di_piastra",
+      "name": "Corazza di Piastre",
+      "category": "medium",
+      "ac_base": 14,
+      "dexterity_bonus": "max_2",
+      "stealth_disadvantage": false,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_media"
+      ]
+    },
+    {
+      "id": "mezza_armatura",
+      "name": "Mezza Armatura",
+      "category": "medium",
+      "ac_base": 15,
+      "dexterity_bonus": "max_2",
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_media",
+        "svantaggio_furtivita"
+      ]
+    },
+    {
+      "id": "corazza_ad_anelli",
+      "name": "Corazza ad Anelli",
+      "category": "heavy",
+      "ac_base": 14,
+      "dexterity_bonus": "none",
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_pesante",
+        "svantaggio_furtivita"
+      ]
+    },
+    {
+      "id": "cotta_di_maglia",
+      "name": "Cotta di Maglia",
+      "category": "heavy",
+      "ac_base": 16,
+      "dexterity_bonus": "none",
+      "strength_min": 13,
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_pesante",
+        "svantaggio_furtivita",
+        "requisito_forza"
+      ]
+    },
+    {
+      "id": "corazza_a_strisce",
+      "name": "Corazza a Strisce",
+      "category": "heavy",
+      "ac_base": 17,
+      "dexterity_bonus": "none",
+      "strength_min": 15,
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_pesante",
+        "svantaggio_furtivita",
+        "requisito_forza"
+      ]
+    },
+    {
+      "id": "armatura_completa",
+      "name": "Armatura Completa",
+      "category": "heavy",
+      "ac_base": 18,
+      "dexterity_bonus": "none",
+      "strength_min": 15,
+      "stealth_disadvantage": true,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "armatura_pesante",
+        "svantaggio_furtivita",
+        "requisito_forza"
+      ]
+    },
+    {
+      "id": "scudo",
+      "name": "Scudo",
+      "category": "shield",
+      "ac_bonus": 2,
+      "stealth_disadvantage": false,
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 144,
+      "properties": [
+        "scudo"
+      ]
+    }
+  ],
+  "weapon_properties": [
+    {
+      "id": "accurata",
+      "name": "Accurata",
+      "description": "Per attacco e danni si può usare Forza oppure Destrezza, scegliendo la stessa caratteristica per entrambi i tiri.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 146
+    },
+    {
+      "id": "due_mani",
+      "name": "Due Mani",
+      "description": "L'arma richiede entrambe le mani quando viene usata per attaccare.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 146
+    },
+    {
+      "id": "lancio",
+      "name": "Da Lancio",
+      "description": "L'arma può essere lanciata per un attacco a distanza. Per un'arma da mischia si usa lo stesso modificatore di caratteristica previsto per l'attacco in mischia.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "leggera",
+      "name": "Leggera",
+      "description": "Arma adatta alle regole del combattimento con due armi.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "munizioni",
+      "name": "Munizioni",
+      "description": "Per gli attacchi a distanza serve una munizione compatibile. Caricare un'arma a una mano richiede una mano libera; a fine battaglia si può recuperare metà delle munizioni usate.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "pesante",
+      "name": "Pesante",
+      "description": "Le creature Piccole hanno svantaggio ai tiri per colpire con quest'arma.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "portata",
+      "name": "Portata",
+      "description": "Aumenta di 1,5 m la portata dell'arma per gli attacchi e per determinare la portata degli attacchi di opportunità.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "ricarica",
+      "name": "Ricarica",
+      "description": "Quando si usa un'azione, un'azione bonus o una reazione per fare fuoco, si può scagliare una sola munizione, a prescindere dal numero di attacchi normalmente disponibili.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "speciale",
+      "name": "Speciale",
+      "description": "L'arma ha regole particolari riportate nella sua voce.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    },
+    {
+      "id": "versatile",
+      "name": "Versatile",
+      "description": "L'arma può essere usata a una o due mani; tra parentesi è indicato il dado danno quando viene impugnata a due mani.",
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 147
+    }
+  ],
+  "weapons": [
+    {
+      "id": "ascia",
+      "name": "Ascia",
+      "category": "simple_melee",
+      "properties": [
+        "lancio",
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 6,
+        "long": 18
+      },
+      "damage_dice": "1d6",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "bastone_ferrato",
+      "name": "Bastone Ferrato",
+      "category": "simple_melee",
+      "properties": [
+        "versatile"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "versatile_damage": "1d8",
+      "damage_dice": "1d6",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "falcetto",
+      "name": "Falcetto",
+      "category": "simple_melee",
+      "properties": [
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d4",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "giavellotto",
+      "name": "Giavellotto",
+      "category": "simple_melee",
+      "properties": [
+        "lancio"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 9,
+        "long": 36
+      },
+      "damage_dice": "1d6",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "lancia",
+      "name": "Lancia",
+      "category": "simple_melee",
+      "properties": [
+        "lancio",
+        "versatile"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 6,
+        "long": 18
+      },
+      "versatile_damage": "1d8",
+      "damage_dice": "1d6",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "martello_leggero",
+      "name": "Martello Leggero",
+      "category": "simple_melee",
+      "properties": [
+        "lancio",
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 6,
+        "long": 18
+      },
+      "damage_dice": "1d4",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "mazza",
+      "name": "Mazza",
+      "category": "simple_melee",
+      "properties": [],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d6",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "pugnale",
+      "name": "Pugnale",
+      "category": "simple_melee",
+      "properties": [
+        "accurata",
+        "lancio",
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 6,
+        "long": 18
+      },
+      "damage_dice": "1d4",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "randello",
+      "name": "Randello",
+      "category": "simple_melee",
+      "properties": [
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d4",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "randello_pesante",
+      "name": "Randello Pesante",
+      "category": "simple_melee",
+      "properties": [
+        "due_mani"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d8",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "arco_corto",
+      "name": "Arco Corto",
+      "category": "simple_ranged",
+      "properties": [
+        "due_mani",
+        "munizioni"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 24,
+        "long": 96
+      },
+      "damage_dice": "1d6",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "balestra_leggera",
+      "name": "Balestra Leggera",
+      "category": "simple_ranged",
+      "properties": [
+        "due_mani",
+        "munizioni",
+        "ricarica"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 24,
+        "long": 96
+      },
+      "damage_dice": "1d8",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "dardo",
+      "name": "Dardo",
+      "category": "simple_ranged",
+      "properties": [
+        "accurata",
+        "lancio"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 6,
+        "long": 18
+      },
+      "damage_dice": "1d4",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "fionda",
+      "name": "Fionda",
+      "category": "simple_ranged",
+      "properties": [
+        "munizioni"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 9,
+        "long": 36
+      },
+      "damage_dice": "1d4",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "alabarda",
+      "name": "Alabarda",
+      "category": "martial_melee",
+      "properties": [
+        "due_mani",
+        "pesante",
+        "portata"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d10",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "ascia_bipenne",
+      "name": "Ascia Bipenne",
+      "category": "martial_melee",
+      "properties": [
+        "due_mani",
+        "pesante"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d12",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "ascia_da_battaglia",
+      "name": "Ascia da Battaglia",
+      "category": "martial_melee",
+      "properties": [
+        "versatile"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "versatile_damage": "1d10",
+      "damage_dice": "1d8",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "frusta",
+      "name": "Frusta",
+      "category": "martial_melee",
+      "properties": [
+        "accurata",
+        "portata"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d4",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "lancia_da_cavaliere",
+      "name": "Lancia da Cavaliere",
+      "category": "martial_melee",
+      "properties": [
+        "portata",
+        "speciale"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "special_rules": {
+        "description": "Il portatore ha svantaggio agli attacchi contro bersagli entro 1,5 m. Se non è in sella, deve impugnarla a due mani.",
+        "source": "d_d_5th_manuale_del_giocatore",
+        "page": 148
+      },
+      "damage_dice": "1d12",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "maglio",
+      "name": "Maglio",
+      "category": "martial_melee",
+      "properties": [
+        "due_mani",
+        "pesante"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "2d6",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "martello_da_guerra",
+      "name": "Martello da Guerra",
+      "category": "martial_melee",
+      "properties": [
+        "versatile"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "versatile_damage": "1d10",
+      "damage_dice": "1d8",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "mazzafrusto",
+      "name": "Mazzafrusto",
+      "category": "martial_melee",
+      "properties": [],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d8",
+      "damage_type": "contundenti"
+    },
+    {
+      "id": "morning_star",
+      "name": "Morning Star",
+      "category": "martial_melee",
+      "properties": [],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d8",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "picca",
+      "name": "Picca",
+      "category": "martial_melee",
+      "properties": [
+        "due_mani",
+        "pesante",
+        "portata"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d10",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "piccone_da_guerra",
+      "name": "Piccone da Guerra",
+      "category": "martial_melee",
+      "properties": [],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d8",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "scimitarra",
+      "name": "Scimitarra",
+      "category": "martial_melee",
+      "properties": [
+        "accurata",
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d6",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "spada_corta",
+      "name": "Spada Corta",
+      "category": "martial_melee",
+      "properties": [
+        "accurata",
+        "leggera"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d6",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "spada_lunga",
+      "name": "Spada Lunga",
+      "category": "martial_melee",
+      "properties": [
+        "versatile"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "versatile_damage": "1d10",
+      "damage_dice": "1d8",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "spadone",
+      "name": "Spadone",
+      "category": "martial_melee",
+      "properties": [
+        "due_mani",
+        "pesante"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "2d6",
+      "damage_type": "taglienti"
+    },
+    {
+      "id": "stocco",
+      "name": "Stocco",
+      "category": "martial_melee",
+      "properties": [
+        "accurata"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "damage_dice": "1d8",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "tridente",
+      "name": "Tridente",
+      "category": "martial_melee",
+      "properties": [
+        "lancio",
+        "versatile"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 6,
+        "long": 18
+      },
+      "versatile_damage": "1d8",
+      "damage_dice": "1d6",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "arco_lungo",
+      "name": "Arco Lungo",
+      "category": "martial_ranged",
+      "properties": [
+        "due_mani",
+        "munizioni",
+        "pesante"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 45,
+        "long": 180
+      },
+      "damage_dice": "1d8",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "balestra_a_mano",
+      "name": "Balestra a Mano",
+      "category": "martial_ranged",
+      "properties": [
+        "leggera",
+        "munizioni",
+        "ricarica"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 9,
+        "long": 36
+      },
+      "damage_dice": "1d6",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "balestra_pesante",
+      "name": "Balestra Pesante",
+      "category": "martial_ranged",
+      "properties": [
+        "due_mani",
+        "munizioni",
+        "pesante",
+        "ricarica"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 30,
+        "long": 120
+      },
+      "damage_dice": "1d10",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "cerbottana",
+      "name": "Cerbottana",
+      "category": "martial_ranged",
+      "properties": [
+        "munizioni",
+        "ricarica"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 7.5,
+        "long": 30
+      },
+      "damage_dice": "1",
+      "damage_type": "perforanti"
+    },
+    {
+      "id": "rete",
+      "name": "Rete",
+      "category": "martial_ranged",
+      "properties": [
+        "lancio",
+        "speciale"
+      ],
+      "source": "d_d_5th_manuale_del_giocatore",
+      "page": 149,
+      "range_m": {
+        "normal": 1.5,
+        "long": 4.5
+      },
+      "special_rules": {
+        "description": "Una creatura Grande o più piccola colpita è trattenuta. Può liberarsi con un'azione e una prova di Forza CD 10, oppure subendo 5 danni taglienti (CA 10) alla rete. Un attacco con la rete consente un solo attacco.",
+        "source": "d_d_5th_manuale_del_giocatore",
+        "page": 148
+      },
+      "damage_dice": null,
+      "damage_type": null
+    }
+  ]
+}

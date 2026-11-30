@@ -30,6 +30,59 @@ const api = {
     }
     return r.json();
   },
+  async random({ level, seed, name } = {}) {
+    const r = await fetch('/api/sheets/random', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ level, seed, name }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || 'Errore generazione personaggio');
+    }
+    return r.json();
+  },
+  async gameSessions(sheetId) {
+    const r = await fetch(`/api/sheets/${sheetId}/game-sessions`);
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || 'Errore caricamento sessioni');
+    }
+    return r.json();
+  },
+  async startGameSession(sheetId, { title } = {}) {
+    const r = await fetch(`/api/sheets/${sheetId}/game-sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || 'Errore avvio sessione');
+    }
+    return r.json();
+  },
+  async updateGameSession(sheetId, sessionId, { title, state }) {
+    const r = await fetch(`/api/sheets/${sheetId}/game-sessions/${sessionId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, state }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || 'Errore salvataggio sessione');
+    }
+  },
+  async endGameSession(sheetId, sessionId) {
+    const r = await fetch(`/api/sheets/${sheetId}/game-sessions/${sessionId}/end`, {
+      method: 'POST',
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.error || 'Errore chiusura sessione');
+    }
+    return r.json();
+  },
   async update(id, { name, data }) {
     const payload = {};
     if (name !== undefined) payload.name = name;
@@ -93,7 +146,7 @@ const LEGACY_CLASS = { warrior: 'guerriero' };
 const DndCache = {
   _data: null,
   _classMap: null,
-  _version: 15,
+  _version: 17,
 
   async load() {
     if (this._data) { this._index(); return this._data; }

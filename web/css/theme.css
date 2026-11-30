@@ -1,13 +1,13 @@
 :root {
   --bg:            #08060e;
   --bg-elevated:   #0f0d18;
-  --bg-card:       rgba(255,255,255,0.04);
+  --bg-card:       rgba(255,255,255,0.05);
   --bg-card-hover: rgba(255,255,255,0.07);
 
   --ink:           #ede9ff;
   --ink-soft:      #a9a3c2;
-  --ink-muted:     #6e6887;
-  --ink-faint:     #3d3954;
+  --ink-muted:     #9690ad;
+  --ink-faint:     #88839e;
 
   --accent:        #e8993a;
   --accent-soft:   #f0b05c;
@@ -18,8 +18,8 @@
   --danger:        #e05555;
   --danger-bg:     rgba(224,85,85,0.1);
 
-  --border:        rgba(255,255,255,0.07);
-  --border-strong: rgba(255,255,255,0.13);
+  --border:        rgba(255,255,255,0.09);
+  --border-strong: rgba(255,255,255,0.16);
   --border-accent: rgba(232,153,58,0.35);
 
   --shadow-sm:     0 1px 3px rgba(0,0,0,0.5);
@@ -64,8 +64,8 @@ body::before {
   content: '';
   position: fixed;
   inset: 0;
-  background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
-  background-size: 44px 44px;
+  background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
   pointer-events: none;
   z-index: 0;
 }
@@ -80,15 +80,15 @@ h1 {
   line-height: 1.15;
 }
 h2 {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
   line-height: 1.4;
 }
 h3 {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.4;
@@ -102,7 +102,7 @@ button, .btn {
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 500;
-  padding: 0.55rem 1.15rem;
+  padding: 0.62rem 1.15rem;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   cursor: pointer;
@@ -158,7 +158,7 @@ button.danger:hover {
 }
 
 /* Form elements */
-input, select, textarea {
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
   font-family: var(--font-body);
   font-size: 0.95rem;
   background: rgba(255,255,255,0.05);
@@ -167,6 +167,7 @@ input, select, textarea {
   border-radius: var(--radius-sm);
   padding: 0.6rem 0.85rem;
   width: 100%;
+  min-height: 44px;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 input::placeholder { color: var(--ink-faint); }
@@ -188,9 +189,9 @@ select option { background: #0f0d18; }
 
 label {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-muted);
   margin-bottom: 0.45rem;

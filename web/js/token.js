@@ -11,6 +11,30 @@
 const TokenWidget = (() => {
   const TARGET = 512;
   const THUMB  = 64;
+  let presets = null;
+  let presetsPromise = null;
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char =>
+      ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
+  }
+
+  function loadPresets() {
+    if (presets) return Promise.resolve(presets);
+    if (!presetsPromise) {
+      presetsPromise = fetch('/data/portraits.json?v=1')
+        .then(response => response.ok ? response.json() : null)
+        .then(data => {
+          presets = Array.isArray(data?.presets) ? data.presets : [];
+          return presets;
+        })
+        .catch(() => {
+          presets = [];
+          return presets;
+        });
+    }
+    return presetsPromise;
+  }
 
   function defaultState() {
     return { token: null, thumb: null };
@@ -77,6 +101,7 @@ const TokenWidget = (() => {
           ? `<button class="btn ghost small" id="tw-remove" type="button">Rimuovi token</button>`
           : `<div class="token-hint">PNG · JPG · WebP — ritagliata a cerchio 512×512</div>`}
         <input type="file" id="tw-file" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none">
+        <div class="token-library" id="tw-presets"></div>
       </div>`;
 
     const dropZone  = container.querySelector('#tw-drop');
@@ -109,6 +134,34 @@ const TokenWidget = (() => {
       });
     }
 
+    loadPresets().then(items => {
+      const gallery = container.querySelector('#tw-presets');
+      if (!gallery || !items.length) return;
+
+      gallery.innerHTML = `
+        <div class="token-library-title">Oppure scegli un ritratto</div>
+        <div class="token-presets-grid">
+          ${items.map(item => `
+            <button type="button" class="token-preset${state.token === item.src ? ' selected' : ''}"
+                    data-token-src="${escapeHtml(item.src)}"
+                    aria-label="${escapeHtml(item.label)}"
+                    aria-pressed="${state.token === item.src}">
+              <img src="${escapeHtml(item.src)}" alt="">
+              <span>${escapeHtml(item.label)}</span>
+            </button>
+          `).join('')}
+        </div>`;
+
+      gallery.querySelectorAll('.token-preset').forEach(button => {
+        button.addEventListener('click', () => {
+          const src = button.dataset.tokenSrc;
+          const nextState = { token: src, thumb: src };
+          onChange(nextState);
+          render(container, nextState, { onChange });
+        });
+      });
+    });
+
     async function handleFile(file) {
       if (!file.type.startsWith('image/')) {
         UI.toast('Seleziona un file immagine (PNG, JPG, WebP)', 'error');
@@ -130,5 +183,5 @@ const TokenWidget = (() => {
     }
   }
 
-  return { render, deserialize, serialize, defaultState };
+  return { render, deserialize, serialize, defaultState, loadPresets };
 })();
