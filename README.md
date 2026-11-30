@@ -33,6 +33,28 @@ cmake --build build -j
 # → http://127.0.0.1:8080
 ```
 
+## Tests
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+The sheet-edit test is registered when Node.js 18 or newer is available.
+
+Browser E2E tests are opt-in and require Node.js 20 or newer. They use a loopback-only
+test server with a temporary SQLite database, removed after the run. Install the test
+dependencies and Chromium:
+
+```bash
+cd tests/e2e
+npm ci
+npx playwright install chromium
+cd ../..
+cmake -S . -B build -DCZ_ENABLE_E2E_TESTS=ON
+cmake --build build -j
+ctest --test-dir build -L E2E --output-on-failure
+```
+
 ## Project Structure
 
 ```

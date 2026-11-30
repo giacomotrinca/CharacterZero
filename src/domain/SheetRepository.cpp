@@ -54,7 +54,11 @@ long long SheetRepository::create(const Sheet& s) {
 bool SheetRepository::update(long long id,
                              const std::optional<std::string>& name,
                              const std::optional<Json>& data) {
-    if (!name && !data) return true;
+    if (!name && !data) {
+        SQLite::Statement q(db_.handle(), "SELECT 1 FROM sheets WHERE id = ?");
+        q.bind(1, static_cast<int64_t>(id));
+        return q.executeStep();
+    }
 
     std::string sql = "UPDATE sheets SET updated_at = datetime('now')";
     if (name) sql += ", name = ?";

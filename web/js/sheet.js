@@ -735,6 +735,10 @@ function renderEdit() {
 
     const newData = { ...(sheet.data || {}) };
     if (usesClasses) {
+      for (const key of ['race', 'background', 'sources']) {
+        delete newData[key];
+      }
+
       // Pulisci campi legacy
       for (const k of ['class','subclass','classes','level','stats','stats_method','racial_bonus_mode',
                        'racial_bonus_flex','variant_bonuses','variant_feat','variant_feat_stat','skills','skill_choices',

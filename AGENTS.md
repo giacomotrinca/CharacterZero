@@ -70,6 +70,10 @@ web/
     features.json                  # privilegi di classe/sottoclasse/razza/background
 data/                              # creata a runtime (SQLite DB qui)
 tools/                             # pipeline Python offline (estrazione manuali, dataset)
+tests/router_put_test.cpp          # regressioni API POST/PUT (CTest)
+tests/sheet_edit_test.js           # regressione serializzazione campi scheda (CTest/Node.js)
+tests/e2e/                         # E2E Playwright opt-in (server e DB temporanei)
+TESTS.md                           # registro test e gap di verifica
 ```
 
 `CZ_WEB_ROOT`, `CZ_DATA_DIR`, `CZ_MIGRATIONS_DIR` sono iniettati come
@@ -342,7 +346,7 @@ Ogni slot: `kind:'asi'` (con `plus` +2 a una stat o +1/+1 a due) o `kind:'feat'`
 ## Debiti tecnici (priorità decrescente)
 
 1. `CZ_*` definitions puntano al source tree → binario non rilocabile.
-2. Nessun test, nessuna CI, nessun `.clang-format`.
+2. Copertura test ancora minima (API, serializzazione edit, E2E base), nessuna CI, nessun `.clang-format`.
 3. Nessuna paginazione/ricerca su `GET /api/sheets`.
 4. PUT non permette di modificare `kind`/`subtype` (solo `name` + `data`).
 5. Nessuna gestione di `SQLITE_BUSY` (retry/mutex).

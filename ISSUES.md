@@ -25,7 +25,6 @@ Il `/*` finale apre un commento multilinea che non viene mai chiuso, disabilitan
 tutto il CSS dei privilegi dal linea 1769 fino a fine file (105 linee: `.feat-sections`,
 `.feat-section`, `.feat-row`, `.feat-modal-overlay`, `.feat-modal`, ecc.).
 Le schede in view mode appaiono senza stili nella sezione Privilegi.
-```
 
 ### BUG-002 — 22 incantesimi con level=null, invisibili al grimorio e al picker
 - **Area**: dataset
@@ -116,4 +115,53 @@ con `{"error":"Invalid id"}`.
 Aggiunte tre route catch-all `GET/PUT/DELETE /api/sheets/(.+)` dopo le route
 `(\d+)` corrispondenti, che restituiscono 400 con `{"error":"Invalid id"}`.
 `src/server/Router.cpp:75, 131, 138`.
-```
+
+### BUG-007 — PUT senza campi su ID inesistente restituisce 204
+- **Area**: backend
+- **File**: `src/domain/SheetRepository.cpp`
+- **Tipo**: contratto API
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+`SheetRepository::update()` restituiva `true` subito quando non riceveva campi
+aggiornabili. Di conseguenza `PUT /api/sheets/999999` con `{}` rispondeva `204`
+anche se la scheda non esisteva, invece di `404`.
+
+### Fix
+Aggiunto un controllo `SELECT 1` nel caso no-op: una scheda esistente continua
+a rispondere `204`, mentre un ID inesistente risponde `404`.
+La regressione è coperta da `tests/router_put_test.cpp` e dal target CTest
+`CharacterZeroRouterPutTest`.
+
+### BUG-008 — Payload con tipi errati accettato o trasformato in errore 500
+- **Area**: backend
+- **File**: `src/server/Router.cpp`
+- **Tipo**: validazione
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+`POST` con `kind`, `subtype` o `name` di tipo non-stringa poteva restituire
+`500`; `data` non-oggetto veniva ignorato e la richiesta poteva creare una
+scheda vuota. In `PUT`, campi `name` o `data` di tipo errato venivano ignorati,
+ma la richiesta restituiva successo, dando l’impressione che il salvataggio
+fosse riuscito.
+
+### Fix
+Ora `POST` e `PUT` rifiutano con `400` i campi presenti con tipo non valido.
+I casi sono coperti dal target CTest `CharacterZeroRouterPutTest`.
+
+### BUG-009 — La modifica conserva campi opzionali che l'utente ha svuotato
+- **Area**: frontend
+- **File**: `web/js/sheet.js`
+- **Tipo**: logica
+- **Priorità**: P2 (normale)
+- **Stato**: fixato
+
+Durante il salvataggio, `newData` partiva dai dati precedenti e `race`,
+`background` e `sources` venivano sovrascritti solo quando non vuoti. Svuotando
+uno di questi campi nell'editor, il valore precedente restava nella scheda.
+
+### Fix
+Prima della serializzazione vengono rimossi i tre campi opzionali; vengono poi
+riaggiunti solo quelli ancora selezionati. `tests/sheet_edit_test.js` verifica
+sia la rimozione sia la conservazione dei valori selezionati.

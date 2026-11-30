@@ -81,11 +81,25 @@ void Router::registerApi() {
         if (body.is_discarded() || !body.is_object()) {
             sendError(res, 400, "Invalid JSON body"); return;
         }
+        if (body.contains("kind") && !body["kind"].is_string()) {
+            sendError(res, 400, "Invalid kind"); return;
+        }
+        if (body.contains("subtype") && !body["subtype"].is_string()) {
+            sendError(res, 400, "Invalid subtype"); return;
+        }
+        if (body.contains("name") && !body["name"].is_string()) {
+            sendError(res, 400, "Invalid name"); return;
+        }
         Sheet s;
         s.kind    = body.value("kind",    std::string{});
         s.subtype = body.value("subtype", std::string{});
         s.name    = trim(body.value("name", std::string{}));
-        if (body.contains("data") && body["data"].is_object()) s.data = body["data"];
+        if (body.contains("data")) {
+            if (!body["data"].is_object()) {
+                sendError(res, 400, "Invalid data"); return;
+            }
+            s.data = body["data"];
+        }
 
         if (!Schema::isValidKind(s.kind)) {
             sendError(res, 400, "Invalid kind"); return;
@@ -111,13 +125,21 @@ void Router::registerApi() {
         }
         std::optional<std::string> name;
         std::optional<Json> data;
-        if (body.contains("name") && body["name"].is_string()) {
+        if (body.contains("name")) {
+            if (!body["name"].is_string()) {
+                sendError(res, 400, "Invalid name"); return;
+            }
             auto n = trim(body["name"].get<std::string>());
             if (n.empty())               { sendError(res, 400, "Name cannot be empty"); return; }
             if (n.size() > kMaxNameLength){ sendError(res, 400, "Name too long (max 200)"); return; }
             name = std::move(n);
         }
-        if (body.contains("data") && body["data"].is_object()) data = body["data"];
+        if (body.contains("data")) {
+            if (!body["data"].is_object()) {
+                sendError(res, 400, "Invalid data"); return;
+            }
+            data = body["data"];
+        }
 
         if (!repo_.update(*id, name, data)) { sendError(res, 404, "Sheet not found"); return; }
         res.status = 204;

@@ -24,3 +24,8 @@ _deps/
 # Python cache
 tools/__pycache__/
 *.pyc
+
+# Browser E2E artifacts
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
