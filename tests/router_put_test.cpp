@@ -87,6 +87,7 @@ int main() {
             httplib::Result invalidGameConditionResponse;
             httplib::Result invalidGameRollResponse;
             httplib::Result validGameStateResponse;
+            httplib::Result invalidCombatStateResponse;
             httplib::Result endGameSessionResponse;
             httplib::Result updateEndedGameSessionResponse;
             httplib::Result startFollowupGameSessionResponse;
@@ -158,13 +159,17 @@ int main() {
                         "application/json");
                     validGameStateResponse = client.Put(
                         sessionPath,
-                        R"({"state":{"hp_current":9,"hp_max":12,"temp_hp":3,"exhaustion":1,"inspiration":true,"conditions":["frightened"],"notes":"Ferita al braccio","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[12],"kept":12,"modifier":4,"total":16,"mode":"normal"}]}})",
+                        R"({"state":{"hp_current":9,"hp_max":12,"temp_hp":3,"exhaustion":1,"inspiration":true,"conditions":["frightened"],"notes":"Ferita al braccio","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[12],"kept":12,"modifier":4,"total":16,"mode":"normal"}],"combat":{"round":1,"current_id":"hero","participants":[{"id":"hero","name":"Eroe","initiative":12,"initiative_modifier":2,"dex_modifier":2,"initiative_rolled":true,"is_owner":true,"hp_current":9,"hp_max":12,"conditions":[{"name":"frightened","remaining_turns":2}]},{"id":"goblin","name":"Goblin","initiative":10,"initiative_modifier":1,"dex_modifier":1,"initiative_rolled":true,"is_owner":false,"hp_current":7,"hp_max":7,"conditions":[]}]}}})",
+                        "application/json");
+                    invalidCombatStateResponse = client.Put(
+                        sessionPath,
+                        R"({"state":{"hp_current":1,"hp_max":12,"temp_hp":0,"exhaustion":0,"inspiration":false,"conditions":[],"notes":"","combat":{"round":1,"current_id":"missing","participants":[{"id":"hero","name":"Eroe","initiative":12,"initiative_modifier":2,"dex_modifier":2,"initiative_rolled":true,"is_owner":true,"hp_current":1,"hp_max":12,"conditions":[]}]}}})",
                         "application/json");
                     endGameSessionResponse = client.Post(
                         sessionPath + "/end", "", "application/json");
                     updateEndedGameSessionResponse = client.Put(
                         sessionPath,
-                        R"({"state":{"hp_current":9,"hp_max":12,"temp_hp":3,"exhaustion":1,"inspiration":true,"conditions":["frightened"],"notes":"Ferita al braccio","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[12],"kept":12,"modifier":4,"total":16,"mode":"normal"}]}})",
+                        R"({"state":{"hp_current":9,"hp_max":12,"temp_hp":3,"exhaustion":1,"inspiration":true,"conditions":["frightened"],"notes":"Ferita al braccio","roll_log":[{"timestamp":"2026-12-01T10:00:00.000Z","label":"Atletica","kind":"skill","expression":"d20","rolls":[12],"kept":12,"modifier":4,"total":16,"mode":"normal"}],"combat":{"round":1,"current_id":"hero","participants":[{"id":"hero","name":"Eroe","initiative":12,"initiative_modifier":2,"initiative_rolled":true,"is_owner":true,"hp_current":9,"hp_max":12,"conditions":[{"name":"frightened","remaining_turns":2}]},{"id":"goblin","name":"Goblin","initiative":10,"initiative_modifier":1,"initiative_rolled":true,"is_owner":false,"hp_current":7,"hp_max":7,"conditions":[]}]}}})",
                         "application/json");
                     startFollowupGameSessionResponse = client.Post(
                         sessionsPath, R"({"title":"Sessione successiva"})", "application/json");
@@ -213,6 +218,8 @@ int main() {
             passed &= expectStatus(
                 validGameStateResponse, 204, "save runtime game state");
             passed &= expectStatus(
+                invalidCombatStateResponse, 400, "reject a combat turn pointing to a missing actor");
+            passed &= expectStatus(
                 endGameSessionResponse, 200, "end a game session");
             passed &= expectStatus(
                 updateEndedGameSessionResponse, 409, "reject updates to an ended session");
@@ -254,8 +261,9 @@ int main() {
                 copiedState.value("hp_current", -1) == 9
                     && copiedState.value("conditions", cz::Json::array())
                         == cz::Json::array({"frightened"})
-                    && copiedState.value("roll_log", cz::Json::array()).empty(),
-                "a follow-up session should carry forward runtime state and clear its roll log");
+                    && copiedState.value("roll_log", cz::Json::array()).empty()
+                    && copiedState.value("combat", cz::Json(nullptr)).is_null(),
+                "a follow-up session should carry state, clear the roll log, and end combat");
             auto firstSessionBody = cz::Json::object();
             if (startGameSessionResponse) {
                 firstSessionBody = cz::Json::parse(

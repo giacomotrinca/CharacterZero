@@ -78,6 +78,8 @@ web/
     derived-stats.js               # CA, iniziativa e percezione passiva
     derived-stats-widget.js        # riepilogo valori derivati della scheda
     rolls.js                       # RollWidget: prove, abilità, TS e registro
+    combat-rules.js                # ordine iniziativa e avanzamento turni
+    combat.js                      # tracker incontro nella sessione attiva
   data/
     dnd5e.json                     # classi, sottoclassi, background, razze, talenti, ASI, spell_slots, tasha_expanded
     spells.json                    # 429 incantesimi indicizzati
@@ -150,9 +152,11 @@ nuova sessione copia lo stato dell'ultima.
 
 `game_sessions.state` accetta solo l'oggetto runtime: `hp_current`, `hp_max`,
 `temp_hp`, `exhaustion` (0–6), `inspiration`, `conditions` (ID inglesi canonici)
-`notes` e `roll_log` (massimo 50 tiri strutturati). I punti ferita sono interi
+`notes`, `roll_log` (massimo 50 tiri strutturati) e `combat` (iniziativa, round,
+partecipanti, PF e condizioni con turni rimanenti). I punti ferita sono interi
 non negativi, con `hp_current <= hp_max`; le note hanno limite 2000 caratteri.
-Non copiare questi campi in `sheets.data`.
+Non copiare questi campi in `sheets.data`. Il tracker è per sessione e i
+partecipanti non-owner sono snapshot inseriti manualmente, non collegati ad altre schede.
 
 Tabella `sheets`:
 
@@ -235,6 +239,8 @@ globale. `sheet.html` include i widget in ordine:
 | `derived-stats.js` | — | `DerivedStats` | CA, iniziativa e percezione passiva |
 | `derived-stats-widget.js` | — | `DerivedStatsWidget` | Riepilogo calcolato nella scheda |
 | `rolls.js` | — | `RollWidget` | Prove, abilità, tiri salvezza con vantaggio/svantaggio |
+| `combat-rules.js` | — | `CombatRules` | Ordinamento iniziativa, turni e durata condizioni |
+| `combat.js` | — | `CombatWidget` | Incontro nella sessione: round, partecipanti, PF e condizioni |
 | `spells-browser.js` | 327 | — (IIFE) | Grimorio esplorativo con filtri, modal dettaglio |
 | `home.js` | 37 | `renderHome()` | Lista schede |
 | `new.js` | 351 | — (script) | Wizard creazione (4 step) |

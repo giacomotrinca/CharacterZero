@@ -29,10 +29,12 @@ const GameSessionWidget = (() => {
 
   let mounted = null;
   let currentRollLog = [];
+  let currentCombat = null;
 
   function render(container, sheetId, sessions) {
     const active = sessions.find(session => session.ended_at === null);
     const history = sessions.filter(session => session.ended_at !== null);
+    currentCombat = active?.state?.combat || null;
     currentRollLog = active && Array.isArray(active.state?.roll_log)
       ? active.state.roll_log.slice()
       : [];
@@ -167,8 +169,16 @@ const GameSessionWidget = (() => {
           .map(([value]) => value),
         notes: container.querySelector('#game-notes').value,
         roll_log: currentRollLog,
+        combat: syncOwnerCombat(currentCombat, {
+          hp_current: numberValue(container, '#game-hp-current'),
+          hp_max: numberValue(container, '#game-hp-max'),
+          conditions: CONDITIONS
+            .filter(([value]) => container.querySelector(`#game-condition-${value}`).checked)
+            .map(([value]) => value),
+        }),
       };
-      if (Object.values(nextState).some(value => value === null)) {
+      if (['hp_current', 'hp_max', 'temp_hp', 'exhaustion']
+        .some(field => nextState[field] === null)) {
         setStatus(container, 'Inserisci valori numerici validi.', true);
         return;
       }
@@ -176,6 +186,7 @@ const GameSessionWidget = (() => {
       saveButton.disabled = true;
       setStatus(container, '');
       try {
+        currentCombat = nextState.combat;
         await api.updateGameSession(sheetId, active.id, {
           title: container.querySelector('#game-session-active-title').value.trim(),
           state: nextState,
@@ -234,6 +245,9 @@ const GameSessionWidget = (() => {
   async function refresh(container, sheetId) {
     const sessions = await api.gameSessions(sheetId);
     UI.preserveScroll(() => render(container, sheetId, sessions));
+    window.dispatchEvent(new CustomEvent('cz:game-session-changed', {
+      detail: { sheetId },
+    }));
   }
 
   async function mount(container, sheetId) {
@@ -276,5 +290,58 @@ const GameSessionWidget = (() => {
     return true;
   }
 
-  return { mount, appendRoll };
+  async function getActiveSession(sheetId) {
+    const sessions = await api.gameSessions(sheetId);
+    return sessions.find(session => session.ended_at === null) || null;
+  }
+
+  async function updateState(sheetId, updates) {
+    const active = await getActiveSession(sheetId);
+    if (!active) throw new Error('Avvia una sessione prima di modificare lo stato di gioco.');
+    const state = { ...active.state, ...updates };
+    await api.updateGameSession(sheetId, active.id, { state });
+    currentCombat = state.combat || null;
+    currentRollLog = Array.isArray(state.roll_log) ? state.roll_log.slice() : [];
+    if (mounted?.sheetId === sheetId) syncRuntimeForm(state);
+    return state;
+  }
+
+  function syncOwnerCombat(combat, state) {
+    if (!combat || !Array.isArray(combat.participants)) return combat;
+    const conditions = Array.isArray(state.conditions) ? state.conditions : [];
+    return {
+      ...combat,
+      participants: combat.participants.map(participant => {
+        if (!participant.is_owner) return participant;
+        const existing = new Map(
+          (participant.conditions || []).map(condition => [condition.name, condition]),
+        );
+        return {
+          ...participant,
+          hp_current: state.hp_current,
+          hp_max: state.hp_max,
+          conditions: conditions.map(name => ({
+            name,
+            remaining_turns: existing.get(name)?.remaining_turns ?? null,
+          })),
+        };
+      }),
+    };
+  }
+
+  function syncRuntimeForm(state) {
+    const container = mounted?.container;
+    if (!container) return;
+    const hpCurrent = container.querySelector('#game-hp-current');
+    const hpMax = container.querySelector('#game-hp-max');
+    const conditions = new Set(state.conditions || []);
+    if (hpCurrent) hpCurrent.value = state.hp_current;
+    if (hpMax) hpMax.value = state.hp_max;
+    for (const [condition] of CONDITIONS) {
+      const checkbox = container.querySelector(`#game-condition-${condition}`);
+      if (checkbox) checkbox.checked = conditions.has(condition);
+    }
+  }
+
+  return { mount, appendRoll, getActiveSession, updateState };
 })();

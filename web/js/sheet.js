@@ -365,6 +365,7 @@ function renderView() {
     <div id="roll-panel"></div>
     <div id="equipment-panel"></div>
     <div id="game-session-panel" class="card game-session-card"></div>
+    <div id="combat-panel"></div>
 
     <div class="actions between">
       <a href="/" class="btn ghost">← Indietro</a>
@@ -391,6 +392,7 @@ function renderView() {
   DerivedStatsWidget.mount(document.getElementById('derived-stats-panel'), s);
   RollWidget.mount(document.getElementById('roll-panel'), s);
   GameSessionWidget.mount(document.getElementById('game-session-panel'), Number(id));
+  CombatWidget.mount(document.getElementById('combat-panel'), s);
 
   // Click handler per i privilegi
   const featCard = document.getElementById('features-card');

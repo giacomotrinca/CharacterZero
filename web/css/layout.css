@@ -2218,3 +2218,131 @@
   .equipment-item-row .equipment-remove { grid-column: 1 / -1; }
   .equipment-footer { align-items: stretch; flex-direction: column; }
 }
+
+/* ---------- Combat encounter tracker ---------- */
+.combat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.combat-heading,
+.combat-heading-actions,
+.combat-participant-heading,
+.combat-participant-actions,
+.combat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+.combat-heading { align-items: flex-start; }
+.combat-heading .card-title { margin-bottom: 0.25rem; }
+.combat-heading .muted { margin: 0; font-size: 0.86rem; }
+.combat-round { color: var(--accent-soft); font-weight: 700; }
+.combat-participants { display: flex; flex-direction: column; gap: 0.65rem; }
+.combat-participant {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.025);
+}
+.combat-participant.current {
+  border-color: var(--border-accent);
+  background: var(--accent-bg);
+}
+.combat-participant-heading > div:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+}
+.combat-participant-heading strong { color: var(--ink); }
+.combat-owner-tag,
+.combat-initiative {
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+.combat-participant-actions { flex-wrap: wrap; justify-content: flex-end; }
+.combat-participant-actions button,
+.combat-footer button { min-height: 34px; padding: 0.35rem 0.65rem; font-size: 0.78rem; }
+.combat-hp-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(100px, 160px));
+  gap: 0.6rem;
+}
+.combat-hp-fields label,
+.combat-add-row label,
+.combat-condition-add label {
+  margin: 0;
+  font-size: 0.68rem;
+}
+.combat-hp-fields input,
+.combat-add-row input,
+.combat-condition-add input,
+.combat-add-row select,
+.combat-condition-add select {
+  min-height: 36px;
+  margin-top: 0.2rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.82rem;
+}
+.combat-conditions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.combat-condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+}
+.combat-condition button {
+  min-height: 20px;
+  padding: 0 0.15rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+.combat-condition-add {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(140px, 0.7fr) auto;
+  align-items: end;
+  gap: 0.55rem;
+}
+.combat-condition-add button { min-height: 36px; padding: 0.4rem 0.65rem; }
+.combat-add-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.5fr) repeat(4, minmax(80px, 0.65fr)) auto;
+  align-items: end;
+  gap: 0.55rem;
+  padding-top: 0.25rem;
+}
+.combat-add-row button { min-height: 38px; padding: 0.4rem 0.7rem; }
+.combat-status:empty { display: none; }
+.combat-footer {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+}
+.combat-footer .muted { margin: 0; font-size: 0.76rem; }
+@media (max-width: 760px) {
+  .combat-add-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .combat-add-row label:first-child { grid-column: 1 / -1; }
+  .combat-add-row button { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .combat-heading,
+  .combat-participant-heading { align-items: flex-start; flex-direction: column; }
+  .combat-heading-actions,
+  .combat-participant-actions { justify-content: flex-start; width: 100%; }
+  .combat-heading-actions button,
+  .combat-participant-actions button { flex: 1; }
+  .combat-condition-add { grid-template-columns: 1fr; }
+  .combat-condition-add button { width: 100%; }
+}

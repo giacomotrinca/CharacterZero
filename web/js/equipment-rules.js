@@ -118,7 +118,10 @@ const EquipmentRules = (() => {
     if (!['normal', 'advantage', 'disadvantage'].includes(mode)) {
       throw new TypeError('Invalid d20 roll mode');
     }
-    const fixedModifier = checkedBonus(modifier, 'Roll modifier');
+    if (!Number.isInteger(modifier) || modifier < -100 || modifier > 100) {
+      throw new RangeError('Roll modifier must be an integer from -100 to 100');
+    }
+    const fixedModifier = modifier;
     const count = mode === 'normal' ? 1 : 2;
     const rolls = Array.from({ length: count }, () => rollD20(random));
     const kept = mode === 'advantage'

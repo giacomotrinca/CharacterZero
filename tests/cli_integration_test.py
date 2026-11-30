@@ -209,7 +209,7 @@ class CliIntegrationTest(unittest.TestCase):
         second = json.loads(self.run_cli(
             "session", "start", sheet_id, "La cripta — continuazione",
         ).stdout)
-        self.assertEqual(second["state"], {**state, "roll_log": []})
+        self.assertEqual(second["state"], {**state, "roll_log": [], "combat": None})
 
         listed = json.loads(self.run_cli("session", "list", sheet_id).stdout)
         self.assertEqual(len(listed), 2)

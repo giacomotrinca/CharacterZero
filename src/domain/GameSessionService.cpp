@@ -155,6 +155,140 @@ void validateRollLog(const Json& rollLog) {
     }
 }
 
+void validateCombat(const Json& combat) {
+    if (combat.is_null()) return;
+    if (!combat.is_object()) {
+        throw GameSessionValidationError("State field 'combat' must be an object or null");
+    }
+
+    static const std::set<std::string> allowedFields{
+        "round", "current_id", "participants",
+    };
+    static const std::set<std::string> participantFields{
+        "id", "name", "initiative", "initiative_modifier", "dex_modifier", "initiative_rolled",
+        "is_owner", "hp_current", "hp_max", "conditions",
+    };
+    static const std::regex participantIdPattern(R"(^[A-Za-z0-9_-]{1,40}$)");
+    for (auto it = combat.begin(); it != combat.end(); ++it) {
+        if (allowedFields.find(it.key()) == allowedFields.end()) {
+            throw GameSessionValidationError("Unsupported combat field: " + it.key());
+        }
+    }
+
+    requiredBoundedInteger(combat, "round", 1, 999);
+    const auto currentId = combat.find("current_id");
+    if (currentId == combat.end()
+        || (!currentId->is_null() && !currentId->is_string())) {
+        throw GameSessionValidationError("Combat current_id must be a string or null");
+    }
+    const auto participants = combat.find("participants");
+    if (participants == combat.end() || !participants->is_array()
+        || participants->size() > 50) {
+        throw GameSessionValidationError("Combat participants must be an array of at most 50");
+    }
+
+    std::set<std::string> participantIds;
+    bool hasOwner = false;
+    bool currentParticipantFound = false;
+    bool allInitiativeRolled = !participants->empty();
+    for (const auto& participant : *participants) {
+        if (!participant.is_object()) {
+            throw GameSessionValidationError("Combat participants must be objects");
+        }
+        for (auto it = participant.begin(); it != participant.end(); ++it) {
+            if (participantFields.find(it.key()) == participantFields.end()) {
+                throw GameSessionValidationError("Unsupported combat participant field: " + it.key());
+            }
+        }
+        for (const auto* key : {
+                 "id", "name", "initiative", "initiative_modifier", "dex_modifier", "initiative_rolled",
+                 "is_owner", "hp_current", "hp_max", "conditions",
+             }) {
+            if (!participant.contains(key)) {
+                throw GameSessionValidationError(
+                    std::string("Combat participant is missing '") + key + "'");
+            }
+        }
+
+        const auto id = participant["id"];
+        const auto name = participant["name"];
+        if (!id.is_string()
+            || !std::regex_match(id.get_ref<const std::string&>(), participantIdPattern)) {
+            throw GameSessionValidationError("Combat participant id is invalid");
+        }
+        const auto idValue = id.get<std::string>();
+        if (!participantIds.insert(idValue).second) {
+            throw GameSessionValidationError("Combat participant ids must be unique");
+        }
+        if (!name.is_string() || name.get_ref<const std::string&>().empty()
+            || name.get_ref<const std::string&>().size() > 120) {
+            throw GameSessionValidationError("Combat participant name must contain 1–120 characters");
+        }
+        requiredBoundedInteger(participant, "initiative", -100, 150);
+        requiredBoundedInteger(participant, "initiative_modifier", -100, 100);
+        requiredBoundedInteger(participant, "dex_modifier", -20, 20);
+        const auto initiativeRolled = participant.find("initiative_rolled");
+        const auto isOwner = participant.find("is_owner");
+        if (initiativeRolled == participant.end() || !initiativeRolled->is_boolean()
+            || isOwner == participant.end() || !isOwner->is_boolean()) {
+            throw GameSessionValidationError("Combat initiative and owner flags must be boolean");
+        }
+        if (!initiativeRolled->get<bool>()) allInitiativeRolled = false;
+        if (isOwner->get<bool>()) {
+            if (hasOwner) {
+                throw GameSessionValidationError("Combat may include only one sheet character");
+            }
+            hasOwner = true;
+        }
+
+        const int hp = requiredBoundedInteger(participant, "hp_current", 0, kMaxHitPoints);
+        const int maxHp = requiredBoundedInteger(participant, "hp_max", 0, kMaxHitPoints);
+        if (hp > maxHp) {
+            throw GameSessionValidationError("Combatant hit points cannot exceed maximum hit points");
+        }
+        if (!isOwner->get<bool>() && maxHp == 0) {
+            throw GameSessionValidationError(
+                "Non-player combatants need positive maximum hit points");
+        }
+
+        const auto conditions = participant.find("conditions");
+        if (conditions == participant.end() || !conditions->is_array()
+            || conditions->size() > kConditions.size()) {
+            throw GameSessionValidationError("Combatant conditions must be an array");
+        }
+        std::set<std::string> seenConditions;
+        for (const auto& condition : *conditions) {
+            if (!condition.is_object() || condition.size() != 2
+                || !condition.contains("name") || !condition.contains("remaining_turns")
+                || !condition["name"].is_string()) {
+                throw GameSessionValidationError("Combat condition has an invalid shape");
+            }
+            const auto conditionName = condition["name"].get<std::string>();
+            if (kConditions.find(conditionName) == kConditions.end()
+                || !seenConditions.insert(conditionName).second) {
+                throw GameSessionValidationError("Combat condition is unknown or duplicated");
+            }
+            if (!condition["remaining_turns"].is_null()) {
+                requiredBoundedInteger(condition, "remaining_turns", 1, 100);
+            }
+        }
+
+        if (!currentId->is_null() && idValue == currentId->get<std::string>()) {
+            currentParticipantFound = true;
+        }
+    }
+
+    if (participants->empty() && !currentId->is_null()) {
+        throw GameSessionValidationError("Empty combat cannot have a current participant");
+    }
+    if (!participants->empty() && !currentId->is_null() && !currentParticipantFound) {
+        throw GameSessionValidationError("Combat current_id must reference a participant");
+    }
+    if (allInitiativeRolled && !participants->empty() && currentId->is_null()) {
+        throw GameSessionValidationError("Combat needs a current participant after initiative");
+    }
+}
+
 int requiredBoundedInteger(const Json& state, const char* key, int minimum, int maximum) {
     const auto it = state.find(key);
     if (it == state.end() || !it->is_number_integer()) {
@@ -188,6 +322,7 @@ Json GameSessionService::emptyState() {
         {"conditions", Json::array()},
         {"notes", ""},
         {"roll_log", Json::array()},
+        {"combat", nullptr},
     };
 }
 
@@ -216,6 +351,7 @@ GameSession GameSessionService::start(long long sheetId, std::string title) {
 
     Json state = repository_.getLatestStateForSheet(sheetId).value_or(emptyState());
     state["roll_log"] = Json::array();
+    state["combat"] = nullptr;
     validateState(state);
     const auto sessionId = repository_.create(sheetId, title, state);
     return repository_.get(sessionId).value();
@@ -256,7 +392,7 @@ void GameSessionService::validateState(const Json& state) const {
 
     static const std::set<std::string> allowedFields{
         "hp_current", "hp_max", "temp_hp", "exhaustion",
-        "inspiration", "conditions", "notes", "roll_log",
+        "inspiration", "conditions", "notes", "roll_log", "combat",
     };
     for (auto it = state.begin(); it != state.end(); ++it) {
         if (allowedFields.find(it.key()) == allowedFields.end()) {
@@ -304,6 +440,7 @@ void GameSessionService::validateState(const Json& state) const {
     }
 
     if (state.contains("roll_log")) validateRollLog(state["roll_log"]);
+    if (state.contains("combat")) validateCombat(state["combat"]);
 }
 
 }  // namespace cz

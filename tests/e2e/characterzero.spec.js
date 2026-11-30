@@ -233,6 +233,18 @@ test('sheet equipment stores a weapon and rolls proficiency, attack, and damage 
   await page.locator('#game-session-title').fill('Combattimento nella cripta');
   await page.locator('#game-session-start').click();
   await expect(page.locator('#game-session-form')).toBeVisible();
+  await page.locator('#combat-start').click();
+  await expect(page.locator('#combat-panel')).toContainText('Combattimento');
+  await page.locator('#combat-add-name').fill('Goblin');
+  await page.locator('#combat-add-hp-current').fill('7');
+  await page.locator('#combat-add-hp-max').fill('7');
+  await page.locator('#combat-add-dex-modifier').fill('2');
+  await page.locator('#combat-add-initiative-modifier').fill('20');
+  await page.locator('#combat-add-participant').click();
+  const goblin = page.locator('.combat-participant[data-id^="actor-"]');
+  await goblin.locator('[data-field="condition"]').selectOption('frightened');
+  await goblin.locator('[data-field="condition-turns"]').fill('1');
+  await goblin.locator('[data-action="add-condition"]').click();
 
   await page.locator('#roll-kind').selectOption('skill');
   await page.locator('#roll-target').selectOption('atletica');
@@ -244,6 +256,20 @@ test('sheet equipment stores a weapon and rolls proficiency, attack, and damage 
   await page.locator('#roll-mode').selectOption('normal');
   await page.locator('#roll-button').click();
   await expect(page.locator('#roll-result')).toContainText('Iniziativa');
+  await page.locator('.combat-participant[data-id="player"] [data-action="roll-initiative"]').click();
+  await expect(page.locator('#game-session-panel')).toContainText('Iniziativa · E2E Guerriero');
+  await page.locator('.combat-participant[data-id^="actor-"] [data-action="roll-initiative"]').click();
+  await expect(page.locator('#game-session-panel')).toContainText('Iniziativa · Goblin');
+  await expect(page.locator('#combat-current')).toContainText('Goblin');
+  await page.locator('#combat-next').click();
+  await expect(page.locator('#combat-current')).toContainText('E2E Guerriero');
+  await expect(goblin.locator('.combat-condition')).toHaveCount(0);
+  await page.locator('#combat-next').click();
+  await expect(page.locator('#combat-round')).toHaveText('2');
+  await page.locator('#combat-end').click();
+  await page.locator('#combat-start').click();
+  await expect(page.locator('.combat-participant[data-id="player"]')).toBeVisible();
+  await page.locator('#combat-end').click();
 
   await page.locator('#equipment-weapon-select').selectOption('spadone');
   await page.locator('#equipment-add-weapon').click();

@@ -214,6 +214,11 @@ if(BUILD_TESTING)
                 COMMAND "${NODE_EXECUTABLE}" --test
                         "${CMAKE_SOURCE_DIR}/tests/derived_stats_test.js"
             )
+            add_test(
+                NAME CharacterZeroCombatRulesTest
+                COMMAND "${NODE_EXECUTABLE}" --test
+                        "${CMAKE_SOURCE_DIR}/tests/combat_rules_test.js"
+            )
         endif()
     endif()
 

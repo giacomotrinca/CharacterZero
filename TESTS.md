@@ -28,9 +28,11 @@ Non risultano workflow CI configurati.
 | Proprietà armi/armature e provenienza | unit | rule protection | CTest/Python | `tests/equipment_dataset_test.py` | required |
 | Modificatori TPC/danni e competenze armi | unit | rule protection | CTest (Node.js ≥18) | `tests/equipment_roll_test.js`, `tests/equipment_proficiency_test.js` | required |
 | CA, iniziativa e percezione passiva | unit | rule protection | CTest (Node.js ≥18) | `tests/derived_stats_test.js` | required |
+| Ordine iniziativa, turni e durata condizioni | unit | rule protection | CTest (Node.js ≥18) | `tests/combat_rules_test.js` | required |
 | Integrità strutturale dei dataset | smoke | rule protection | CTest/Python | `tools/validate_dataset.py` | required |
 | CRUD PNG e creazione personaggio base tramite browser reale | E2E | critical path | CTest, opt-in | `tests/e2e/` | required |
 | Stato runtime e storico sessioni in partita | E2E | critical path, rule protection | CTest, opt-in | `tests/e2e/characterzero.spec.js` | required |
+| Tracker combattimento con iniziativa e condizioni a durata | E2E | critical path | CTest, opt-in | `tests/e2e/characterzero.spec.js` | required |
 | Inventario in scheda e tiri TPC/danni | E2E | critical path | CTest, opt-in | `tests/e2e/characterzero.spec.js` | required |
 | Touch target e overflow mobile | E2E | rule protection | CTest, opt-in | `tests/e2e/` | required |
 | Selezione e persistenza di un ritratto CC0 | E2E | regression protection | CTest, opt-in | `tests/e2e/` | required |
@@ -234,8 +236,8 @@ Non risultano workflow CI configurati.
 - Stato: covered
 - Scopo: critical path, rule protection
 - Fonte: richiesta utente di gestire la scheda durante la partita.
-- Input rappresentativo: avviare una sessione, aggiornare PF/condizioni/esaurimento/ispirazione/note, registrare tiri, ricaricare, terminare e avviare una continuazione.
-- Aspettativa osservabile: stato e registro tiri persistono dopo reload, la sessione successiva copia lo stato ma azzera il log, `sheets.data` resta invariato; una sessione attiva per scheda.
+- Input rappresentativo: avviare una sessione e un incontro, aggiungere un PNG, tirare iniziativa, avanzare turni con condizioni a durata, aggiornare PF/note, registrare tiri, ricaricare e terminare.
+- Aspettativa osservabile: stato, registro tiri e incontro persistono dopo reload; i turni decrementano le condizioni; la sessione successiva copia lo stato ma azzera log e tracker; `sheets.data` resta invariato.
 - Livello: integration, E2E
 - Gruppo: test predefiniti, E2E browser
 - Confine: SQLite e API reali; UI browser per le azioni principali.
@@ -294,6 +296,7 @@ Non risultano workflow CI configurati.
 | P2 | Fonte/pagina assenti da molti privilegi di classe/sottoclasse | Aggiungere provenienza verificata per ciascun record, senza inferire pagine da match fuzzy | missing |
 | P2 | Equipaggiamento non armatura/arma non ancora catalogato | Estrarre le regole degli oggetti d'avventura con riferimenti fonte/pagina | missing |
 | P2 | Competenze armature e bonus situazionali non completi | Modellare competenza armature e modificatori da sottoclasse/condizioni per i valori derivati | missing |
+| P2 | Incontro non collegato ad altre schede o al catalogo mostri | Consentire selezione di schede/mostri con import dei loro valori | missing |
 
 La copertura percentuale non è configurata né misurata; i test attuali proteggono
 solo i regressori elencati sopra.

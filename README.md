@@ -20,6 +20,7 @@ Offline 5e data: classes, spells, feats, backgrounds, races, features.
 - Weapon attack and damage rolls apply the selected ability modifier, class/race proficiency, and item bonuses
 - Ability checks, skills, and saving throws support advantage/disadvantage; results can be logged in the active session
 - Derived AC, initiative, and passive Perception are shown on the sheet
+- Session combat tracker for initiative order, rounds, participant hit points, and timed conditions
 - Versioned weapon/armor dataset with damage dice and source/page references
 - Offline D&D 5e Italian dataset: 429 spells, 13 classes, 103 subclasses, 42 feats, etc.
 - REST JSON API for full CRUD
